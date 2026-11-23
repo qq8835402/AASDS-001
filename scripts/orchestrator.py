@@ -104,12 +104,13 @@ def main() -> None:
             sys.exit(1)
     print(f"[2/5] 隔离工作区就绪: {worktree_dir}")
 
-    codex_bin = shutil.which("codex.cmd") or shutil.which("codex")
+    desktop_codex = Path(r"C:\Program Files\WindowsApps\OpenAI.Codex_26.1117.4957.0_x64__2p2nqsd0c76g0\app\resources\codex.exe")
+    codex_bin = str(desktop_codex) if desktop_codex.exists() else (shutil.which("codex.cmd") or shutil.which("codex"))
     if not codex_bin:
         state["active_task"]["status"] = "BLOCKED"
         state["active_task"]["error"] = "未检测到本地 codex CLI 命令"
         write_state(state)
-        print("[BLOCKED] 未找到本地 codex CLI。请先运行 npm install -g @openai/codex 并完成登录，或检查 PATH。")
+        print("[BLOCKED] 未找到本地 codex CLI。")
         sys.exit(1)
 
     prompt = (
@@ -119,8 +120,8 @@ def main() -> None:
         f"严禁修改：{contract['forbidden_paths']}\n"
         f"完成后直接结束，不要修改 git 分支。"
     )
-    print("[3/5] 正在自动调用 Codex 执行编码（全程无需人工复制）...")
-    codex_res = run_cmd([codex_bin, "exec", "-m", "gpt-5.3-codex", "--full-auto", prompt], cwd=worktree_dir, timeout=600)
+    print(f"[3/5] 正在自动调用 Codex 执行编码 ({Path(codex_bin).name})...")
+    codex_res = run_cmd([codex_bin, "exec", "--full-auto", "--skip-git-repo-check", prompt], cwd=worktree_dir, timeout=600)
     (evidence_dir / "codex_stdout.log").write_text(codex_res.stdout, encoding="utf-8")
     (evidence_dir / "codex_stderr.log").write_text(codex_res.stderr, encoding="utf-8")
 
