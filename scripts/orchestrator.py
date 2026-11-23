@@ -120,7 +120,7 @@ def main() -> None:
         f"完成后直接结束，不要修改 git 分支。"
     )
     print("[3/5] 正在自动调用 Codex 执行编码（全程无需人工复制）...")
-    codex_res = run_cmd([codex_bin, "exec", "--full-auto", prompt], cwd=worktree_dir, timeout=600)
+    codex_res = run_cmd([codex_bin, "exec", "-m", "gpt-5.3-codex", "--full-auto", prompt], cwd=worktree_dir, timeout=600)
     (evidence_dir / "codex_stdout.log").write_text(codex_res.stdout, encoding="utf-8")
     (evidence_dir / "codex_stderr.log").write_text(codex_res.stderr, encoding="utf-8")
 
