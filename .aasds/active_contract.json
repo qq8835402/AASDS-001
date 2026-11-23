@@ -1,0 +1,28 @@
+﻿{
+  "task_id": "019ab300-0000-7000-8000-000000000001",
+  "task_version": 1,
+  "contract_schema_version": "1.2.1",
+  "governance_profile": "lite",
+  "autonomy_profile": "supervised",
+  "risk_classification": "R1",
+  "base_ref": "main",
+  "task_description": "在 scripts/ 目录下创建 hello_gate.py，提供一个检查文件后缀是否合法的纯函数 is_allowed_extension(filename: str, allowed_exts: list[str]) -> bool，并在 tests/test_hello_gate.py 中编写对应的 pytest 单元测试。",
+  "allowed_paths": [
+    "scripts/**",
+    "tests/**"
+  ],
+  "forbidden_paths": [
+    "docs/**",
+    ".aasds/**",
+    "governance/**",
+    "scripts/orchestrator.py"
+  ],
+  "test_commands": [
+    {
+      "command_id": "unit-test",
+      "argv": ["python", "-m", "pytest", "-q"],
+      "working_directory": ".",
+      "timeout_seconds": 120
+    }
+  ]
+}

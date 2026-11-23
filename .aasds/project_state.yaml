@@ -1,0 +1,15 @@
+﻿{
+  "standard_version": "AASDS-001-V1.2.1",
+  "repository_root": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001",
+  "worktree_base_dir": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001-worktrees",
+  "active_task": {
+    "task_id": "NONE",
+    "status": "IDLE",
+    "base_sha": "",
+    "worktree_path": "",
+    "last_commit_sha": "",
+    "last_test_exit_code": null,
+    "evidence_dir": ""
+  },
+  "history": []
+}
