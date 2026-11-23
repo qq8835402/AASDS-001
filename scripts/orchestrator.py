@@ -104,7 +104,7 @@ def main() -> None:
             sys.exit(1)
     print(f"[2/5] 隔离工作区就绪: {worktree_dir}")
 
-    codex_bin = shutil.which("codex")
+    codex_bin = shutil.which("codex.cmd") or shutil.which("codex")
     if not codex_bin:
         state["active_task"]["status"] = "BLOCKED"
         state["active_task"]["error"] = "未检测到本地 codex CLI 命令"
@@ -169,3 +169,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
