@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 import json
 import shutil
 import subprocess
@@ -63,7 +63,7 @@ def main() -> None:
         print(f"[BLOCKED] 未找到任务合同: {CONTRACT_FILE}")
         sys.exit(1)
 
-    contract = json.loads(CONTRACT_FILE.read_text(encoding="utf-8"))
+    contract = json.loads(CONTRACT_FILE.read_text(encoding="utf-8-sig"))
     task_id = contract["task_id"]
     base_ref = contract.get("base_ref", "main")
     base_sha = get_head_sha(REPO_ROOT, base_ref)
