@@ -1,0 +1,202 @@
+﻿"""Local Web Commander UI for batch importing cards and running unattended R&D."""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import threading
+import webbrowser
+
+ROOT = Path(__file__).resolve().parent.parent
+QUEUE_DIR = ROOT / "queue"
+DONE_DIR = QUEUE_DIR / "done"
+FAILED_DIR = QUEUE_DIR / "failed"
+
+STATE = {"running": False, "logs": ["[就绪] 自动化研发指挥官已上线，请导入《需求冻结卡》后点击发车。\n"]}
+LOCK = threading.Lock()
+
+
+def ensure_dirs() -> None:
+    for d in (QUEUE_DIR, DONE_DIR, FAILED_DIR):
+        d.mkdir(parents=True, exist_ok=True)
+
+
+def split_and_save_cards(raw_text: str) -> list[str]:
+    ensure_dirs()
+    parts = [p.strip() for p in raw_text.split("===CARD_SPLIT===") if "【需求冻结卡】" in p]
+    if not parts and "【需求冻结卡】" in raw_text:
+        parts = [raw_text.strip()]
+    if not parts:
+        raise ValueError("未检测到有效卡片内容，请确认粘贴文本中包含【需求冻结卡】")
+    existing = sorted(p.name for p in QUEUE_DIR.glob("*.md") if p.name != "README.md")
+    next_idx = 1
+    for name in existing:
+        m = re.match(r"^(\d+)_", name)
+        if m:
+            next_idx = max(next_idx, int(m.group(1)) + 1)
+    saved = []
+    for card in parts:
+        m_mod = re.search(r"scripts/([a-zA-Z0-9_]+)\.py", card)
+        slug = m_mod.group(1) if m_mod else f"module_{next_idx}"
+        fname = f"{next_idx:02d}_{slug}.md"
+        (QUEUE_DIR / fname).write_text(card + "\n", encoding="utf-8")
+        saved.append(fname)
+        next_idx += 1
+    return saved
+
+
+def run_pipeline_worker() -> None:
+    with LOCK:
+        if STATE["running"]:
+            return
+        STATE["running"] = True
+        STATE["logs"].append("\n>>> [启动] 正在唤醒无人值守批量研发总控 (batch_runner.py)...\n")
+    try:
+        proc = subprocess.Popen(
+            [sys.executable, "-u", str(ROOT / "scripts" / "batch_runner.py")],
+            cwd=str(ROOT),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            with LOCK:
+                STATE["logs"].append(line)
+        proc.wait()
+        with LOCK:
+            STATE["logs"].append(f"\n>>> [结束] 本轮流水线执行完毕 (退出码: {proc.returncode})。\n")
+    except Exception as exc:
+        with LOCK:
+            STATE["logs"].append(f"\n>>> [异常] 执行出错: {exc}\n")
+    finally:
+        with LOCK:
+            STATE["running"] = False
+
+
+HTML_PAGE = """<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>自动化研发指挥官</title>
+<style>
+body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f4f6f9;margin:0;padding:24px;color:#1f2937}
+.wrap{max-width:1080px;margin:0 auto;display:grid;gap:18px}
+.header{background:#111827;color:#fff;padding:18px 24px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.header h1{margin:0;font-size:20px}.badge{background:#10b981;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.grid{display:grid;grid-template-columns:1.2fr 0.8fr;gap:18px}
+.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+h2{margin:0 0 12px;font-size:16px}
+textarea{width:100%;height:260px;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:12px;font-size:13px;line-height:1.5;resize:vertical}
+.btns{display:flex;gap:10px;margin-top:12px}
+button{border:none;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+.btn-import{background:#2563eb;color:#fff}.btn-start{background:#059669;color:#fff}
+button:disabled{opacity:.5;cursor:not-allowed}
+.qbox{font-size:13px;line-height:1.8}.tag{display:inline-block;padding:2px 8px;border-radius:6px;margin:2px 4px 2px 0;font-family:monospace}
+.t-wait{background:#fef3c7;color:#92400e}.t-done{background:#d1fae5;color:#065f46}.t-fail{background:#fee2e2;color:#991b1b}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;height:260px;overflow:auto;font-size:12px;line-height:1.5;margin:0}
+</style></head><body><div class="wrap">
+<div class="header"><h1>自动化研发指挥官 · AASDS-001</h1><span class="badge" id="status">待命就绪</span></div>
+<div class="grid">
+  <div class="card">
+    <h2>1. 批量导入《需求冻结卡》（支持一次粘贴多个模块）</h2>
+    <textarea id="raw" placeholder="直接把 GPT 输出的整段《需求冻结卡》（含 ===CARD_SPLIT=== 分隔符）粘贴到这里..."></textarea>
+    <div class="btns">
+      <button class="btn-import" onclick="importCards()">📥 自动拆单并存入队列</button>
+      <button class="btn-start" id="startBtn" onclick="startRun()">🚀 启动无人值守流水线</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>2. 研发任务队列看板</h2>
+    <div class="qbox">
+      <div><strong>⏳ 待施工队列：</strong><div id="q_wait">无</div></div><hr style="border:none;border-top:1px solid #eee;margin:10px 0">
+      <div><strong>✅ 已质检入库：</strong><div id="q_done">无</div></div><hr style="border:none;border-top:1px solid #eee;margin:10px 0">
+      <div><strong>⚠️ 隔离待排查：</strong><div id="q_fail">无</div></div>
+    </div>
+  </div>
+</div>
+<div class="card"><h2>3. 无人值守施工与独立质检实时战报</h2><pre id="logs"></pre></div>
+</div>
+<script>
+async function refresh(){
+  const r=await fetch('/api/status');const d=await r.json();
+  document.getElementById('status').textContent=d.running?'⚡ 流水线全速运转中...':'🟢 待命就绪';
+  document.getElementById('startBtn').disabled=d.running;
+  const render=(arr,cls)=>arr.length?arr.map(x=>`<span class="tag ${cls}">${x}</span>`).join(''):'<span style="color:#9ca3af">暂无</span>';
+  document.getElementById('q_wait').innerHTML=render(d.queue,'t-wait');
+  document.getElementById('q_done').innerHTML=render(d.done,'t-done');
+  document.getElementById('q_fail').innerHTML=render(d.failed,'t-fail');
+  const pre=document.getElementById('logs');pre.textContent=d.logs;pre.scrollTop=pre.scrollHeight;
+}
+async function importCards(){
+  const txt=document.getElementById('raw').value;
+  const r=await fetch('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt})});
+  const d=await r.json();
+  if(!r.ok){alert(d.error||'导入失败');return;}
+  document.getElementById('raw').value='';
+  alert('成功拆分并导入 '+d.files.length+' 个模块：\n'+d.files.join('\n'));
+  refresh();
+}
+async function startRun(){
+  await fetch('/api/start',{method:'POST'});refresh();
+}
+setInterval(refresh,1500);refresh();
+</script></body></html>"""
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *_args):
+        pass
+
+    def _send(self, code: int, body: str, ctype: str = "application/json; charset=utf-8"):
+        data = body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        if self.path == "/":
+            self._send(200, HTML_PAGE, "text/html; charset=utf-8")
+        elif self.path == "/api/status":
+            ensure_dirs()
+            with LOCK:
+                payload = {
+                    "running": STATE["running"],
+                    "logs": "".join(STATE["logs"][-200:]),
+                    "queue": sorted(p.name for p in QUEUE_DIR.glob("*.md") if p.name != "README.md"),
+                    "done": sorted(p.name for p in DONE_DIR.glob("*.md")),
+                    "failed": sorted(p.name for p in FAILED_DIR.glob("*.md")),
+                }
+            self._send(200, json.dumps(payload, ensure_ascii=False))
+        else:
+            self._send(404, '{"error":"not found"}')
+
+    def do_POST(self):
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length).decode("utf-8") if length else "{}"
+        if self.path == "/api/import":
+            try:
+                files = split_and_save_cards(json.loads(raw).get("text", ""))
+                self._send(200, json.dumps({"files": files}, ensure_ascii=False))
+            except Exception as exc:
+                self._send(400, json.dumps({"error": str(exc)}, ensure_ascii=False))
+        elif self.path == "/api/start":
+            threading.Thread(target=run_pipeline_worker, daemon=True).start()
+            self._send(200, '{"ok":true}')
+        else:
+            self._send(404, '{"error":"not found"}')
+
+
+def main() -> None:
+    ensure_dirs()
+    server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
+    url = "http://127.0.0.1:8765"
+    print(f"自动化研发指挥官已启动: {url}")
+    webbrowser.open(url)
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()
