@@ -1,4 +1,4 @@
-"""Local Web Commander UI for batch importing cards and running unattended R&D."""
+﻿"""Local Web Commander UI for batch importing cards and running unattended R&D."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -24,9 +24,10 @@ def ensure_dirs() -> None:
 
 def split_and_save_cards(raw_text: str) -> list[str]:
     ensure_dirs()
-    parts = [p.strip() for p in raw_text.split("===CARD_SPLIT===") if "【需求冻结卡】" in p]
-    if not parts and "【需求冻结卡】" in raw_text:
-        parts = [raw_text.strip()]
+    if "===CARD_SPLIT===" in raw_text:
+        parts = [p.strip() for p in raw_text.split("===CARD_SPLIT===") if "【需求冻结卡】" in p]
+    else:
+        parts = [p.strip() for p in re.split(r"(?=【需求冻结卡】)", raw_text) if "【需求冻结卡】" in p]
     if not parts:
         raise ValueError("未检测到有效卡片内容，请确认粘贴文本中包含【需求冻结卡】")
     existing = sorted(p.name for p in QUEUE_DIR.glob("*.md") if p.name != "README.md")
@@ -77,7 +78,7 @@ def run_pipeline_worker() -> None:
             STATE["running"] = False
 
 
-HTML_PAGE = """<!doctype html>
+HTML_PAGE = r"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>自动化研发指挥官</title>
 <style>
 body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f4f6f9;margin:0;padding:24px;color:#1f2937}
@@ -88,30 +89,32 @@ body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f4f6f9;m
 .card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
 h2{margin:0 0 12px;font-size:16px}
 textarea{width:100%;height:260px;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:12px;font-size:13px;line-height:1.5;resize:vertical}
-.btns{display:flex;gap:10px;margin-top:12px}
+.btns{display:flex;gap:10px;margin-top:12px;align-items:center}
 button{border:none;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
 .btn-import{background:#2563eb;color:#fff}.btn-start{background:#059669;color:#fff}
 button:disabled{opacity:.5;cursor:not-allowed}
+#tip{margin-top:10px;font-size:13px;font-weight:600;color:#059669}
 .qbox{font-size:13px;line-height:1.8}.tag{display:inline-block;padding:2px 8px;border-radius:6px;margin:2px 4px 2px 0;font-family:monospace}
 .t-wait{background:#fef3c7;color:#92400e}.t-done{background:#d1fae5;color:#065f46}.t-fail{background:#fee2e2;color:#991b1b}
 pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;height:260px;overflow:auto;font-size:12px;line-height:1.5;margin:0}
 </style></head><body><div class="wrap">
-<div class="header"><h1>自动化研发指挥官 · AASDS-001</h1><span class="badge" id="status">待命就绪</span></div>
+<div class="header"><h1>自动化研发指挥官 · AASDS-001</h1><span class="badge" id="status">🟢 待命就绪</span></div>
 <div class="grid">
   <div class="card">
     <h2>1. 批量导入《需求冻结卡》（支持一次粘贴多个模块）</h2>
-    <textarea id="raw" placeholder="直接把 GPT 输出的整段《需求冻结卡》（含 ===CARD_SPLIT=== 分隔符）粘贴到这里..."></textarea>
+    <textarea id="raw" placeholder="直接把 GPT 输出的整段《需求冻结卡》粘贴到这里..."></textarea>
     <div class="btns">
-      <button class="btn-import" onclick="importCards()">📥 自动拆单并存入队列</button>
-      <button class="btn-start" id="startBtn" onclick="startRun()">🚀 启动无人值守流水线</button>
+      <button type="button" class="btn-import" onclick="importCards()">📥 自动拆单并存入队列</button>
+      <button type="button" class="btn-start" id="startBtn" onclick="startRun()">🚀 启动无人值守流水线</button>
     </div>
+    <div id="tip"></div>
   </div>
   <div class="card">
     <h2>2. 研发任务队列看板</h2>
     <div class="qbox">
-      <div><strong>⏳ 待施工队列：</strong><div id="q_wait">无</div></div><hr style="border:none;border-top:1px solid #eee;margin:10px 0">
-      <div><strong>✅ 已质检入库：</strong><div id="q_done">无</div></div><hr style="border:none;border-top:1px solid #eee;margin:10px 0">
-      <div><strong>⚠️ 隔离待排查：</strong><div id="q_fail">无</div></div>
+      <div><strong>⏳ 待施工队列：</strong><div id="q_wait">暂无</div></div><hr style="border:none;border-top:1px solid #eee;margin:10px 0">
+      <div><strong>✅ 已质检入库：</strong><div id="q_done">暂无</div></div><hr style="border:none;border-top:1px solid #eee;margin:10px 0">
+      <div><strong>⚠️ 隔离待排查：</strong><div id="q_fail">暂无</div></div>
     </div>
   </div>
 </div>
@@ -129,16 +132,22 @@ async function refresh(){
   const pre=document.getElementById('logs');pre.textContent=d.logs;pre.scrollTop=pre.scrollHeight;
 }
 async function importCards(){
+  const tip=document.getElementById('tip');
   const txt=document.getElementById('raw').value;
   const r=await fetch('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:txt})});
   const d=await r.json();
-  if(!r.ok){alert(d.error||'导入失败');return;}
+  if(!r.ok){tip.style.color='#dc2626';tip.textContent='❌ '+(d.error||'导入失败');return;}
   document.getElementById('raw').value='';
-  alert('成功拆分并导入 '+d.files.length+' 个模块：\n'+d.files.join('\n'));
+  tip.style.color='#059669';
+  tip.textContent='✅ 已成功拆分并存入 '+d.files.length+' 个模块：'+d.files.join('、');
   refresh();
 }
 async function startRun(){
-  await fetch('/api/start',{method:'POST'});refresh();
+  const tip=document.getElementById('tip');
+  await fetch('/api/start',{method:'POST'});
+  tip.style.color='#059669';
+  tip.textContent='🚀 无人值守流水线已启动，可随时离开电脑桌！';
+  refresh();
 }
 setInterval(refresh,1500);refresh();
 </script></body></html>"""
