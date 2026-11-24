@@ -1,6 +1,7 @@
-﻿"""Local Web Commander UI for batch importing cards and running unattended R&D."""
+"""Local Web Commander UI for batch importing cards and running unattended R&D."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -54,9 +55,17 @@ def run_pipeline_worker() -> None:
         STATE["running"] = True
         STATE["logs"].append("\n>>> [启动] 正在唤醒无人值守批量研发总控 (batch_runner.py)...\n")
     try:
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(ROOT)
+        env["PYTHONUTF8"] = "1"
+        env = os.environ.copy()
+        env["PYTHONPATH"] = str(ROOT)
+        env["PYTHONUTF8"] = "1"
         proc = subprocess.Popen(
             [sys.executable, "-u", str(ROOT / "scripts" / "batch_runner.py")],
             cwd=str(ROOT),
+            env=env,
+            env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
