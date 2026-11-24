@@ -1,4 +1,4 @@
-﻿"""Local Web Commander UI for batch importing cards and running unattended R&D."""
+"""Local Web Commander UI for batch importing cards and running unattended R&D."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -191,8 +191,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     ensure_dirs()
-    server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
-    url = "http://127.0.0.1:8765"
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    url = f"http://127.0.0.1:{server.server_address[1]}"
     print(f"自动化研发指挥官已启动: {url}")
     webbrowser.open(url)
     server.serve_forever()
