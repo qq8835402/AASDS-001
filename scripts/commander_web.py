@@ -18,6 +18,12 @@ STATE = {"running": False, "logs": ["[就绪] 自动化研发指挥官已上线�
 LOCK = threading.Lock()
 
 
+if sys.stdout is None:
+    sys.stdout = open(os.devnull, "w", encoding="utf-8")
+if sys.stderr is None:
+    sys.stderr = open(os.devnull, "w", encoding="utf-8")
+
+
 def ensure_dirs() -> None:
     for d in (QUEUE_DIR, DONE_DIR, FAILED_DIR):
         d.mkdir(parents=True, exist_ok=True)
@@ -212,7 +218,7 @@ def main() -> None:
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     url = f"http://127.0.0.1:{server.server_address[1]}"
     print(f"自动化研发指挥官已启动: {url}")
-    webbrowser.open(url)
+    os.startfile(url) if hasattr(os, 'startfile') else webbrowser.open(url)
     server.serve_forever()
 
 
