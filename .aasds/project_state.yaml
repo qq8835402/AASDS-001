@@ -3,9 +3,13 @@
   "repository_root": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001",
   "worktree_base_dir": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001-worktrees",
   "active_task": {
+    "status": "IDLE",
+    "updated_at": "2026-11-24T03:36:27.540788+00:00"
+  },
+  "last_completed_task": {
     "task_id": "01a20b02-f5e0-75e2-896d-70806af0fbaa",
     "contract_hash": "sha256:875d554b78af9b9cfa444a0c21b2502d28b7075c41b29b7ae8f82b5328f277b2",
-    "status": "AUDIT_READY",
+    "status": "MERGED",
     "base_sha": "a8b44b88c6494c5667ce52f52b02aa095f3d294f",
     "worktree_path": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001-worktrees\\TASK-01a20b02",
     "branch": "task/01a20b02",
@@ -15,6 +19,7 @@
       "tests/test_hang_seng.py"
     ],
     "patch_sha256": "cc355137ee3020ed3abf5f88b54120da7d3d1036537314f01a16812ab78f5e70",
-    "evidence_dir": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001\\.aasds\\evidence\\01a20b02-f5e0-75e2-896d-70806af0fbaa"
+    "evidence_dir": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001\\.aasds\\evidence\\01a20b02-f5e0-75e2-896d-70806af0fbaa",
+    "merged_at": "2026-11-24T03:36:27.540788+00:00"
   }
 }
