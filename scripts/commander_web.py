@@ -214,13 +214,18 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    ensure_dirs()
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    url = f"http://127.0.0.1:{server.server_address[1]}"
-    print(f"自动化研发指挥官已启动: {url}")
-    os.startfile(url) if hasattr(os, 'startfile') else webbrowser.open(url)
-    server.serve_forever()
-
+    try:
+        ensure_dirs()
+        (ROOT / ".aasds").mkdir(parents=True, exist_ok=True)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        url = f"http://127.0.0.1:{server.server_address[1]}"
+        (ROOT / ".aasds" / "web_url.txt").write_text(url, encoding="utf-8")
+        print(f"自动化研发指挥官已启动: {url}")
+        server.serve_forever()
+    except Exception as exc:
+        (ROOT / ".aasds").mkdir(parents=True, exist_ok=True)
+        (ROOT / ".aasds" / "web_boot.log").write_text(str(exc), encoding="utf-8")
+        raise
 
 if __name__ == "__main__":
     main()
