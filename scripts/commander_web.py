@@ -1,4 +1,4 @@
-﻿"""Local Web Commander UI for batch importing cards, Feishu alerts, and log copy."""
+"""Local Web Commander UI for batch importing cards, Feishu alerts, and log copy."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -8,15 +8,39 @@ import subprocess
 import sys
 import threading
 
-from scripts.feishu_notifier import load_feishu_webhook, save_feishu_webhook, send_feishu_text
-
 ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.feishu_notifier import load_feishu_webhook, save_feishu_webhook, send_feishu_text
 QUEUE_DIR = ROOT / "queue"
 DONE_DIR = QUEUE_DIR / "done"
 FAILED_DIR = QUEUE_DIR / "failed"
 
-STATE = {"running": False, "logs": ["[就绪] 自动化研发指挥官已上线，请导入《需求冻结卡》后点击发车。\n"]}
+REPORT_FILE = ROOT / ".aasds" / "last_battle_report.txt"
+
+
+def load_saved_logs() -> list[str]:
+    if REPORT_FILE.exists():
+        txt = REPORT_FILE.read_text(encoding="utf-8", errors="replace").strip()
+        if txt:
+            return [txt + "\n"]
+    return ["[就绪] 自动化研发指挥官已上线，请导入《需求冻结卡》后点击发车。\n"]
+
+
+def append_log(line: str, reset: bool = False) -> None:
+    (ROOT / ".aasds").mkdir(parents=True, exist_ok=True)
+    with LOCK:
+        if reset:
+            STATE["logs"] = [line]
+            REPORT_FILE.write_text(line, encoding="utf-8")
+        else:
+            STATE["logs"].append(line)
+            with REPORT_FILE.open("a", encoding="utf-8") as f:
+                f.write(line)
+
 LOCK = threading.Lock()
+STATE = {"running": False, "logs": load_saved_logs()}
 
 
 def ensure_dirs() -> None:
@@ -62,8 +86,7 @@ def notify_run_finished(exit_code: int) -> None:
         f"请回电脑端点击【一键复制完整战报】查看详细审计日志。"
     )
     ok, info = send_feishu_text(msg)
-    with LOCK:
-        STATE["logs"].append(f">>> [飞书通知] {'已推送至飞书群' if ok else '推送失败: ' + info}\n")
+    append_log(f">>> [飞书通知] {'已推送至飞书群' if ok else '推送失败: ' + info}\n")
 
 
 def run_pipeline_worker() -> None:
@@ -71,7 +94,7 @@ def run_pipeline_worker() -> None:
         if STATE["running"]:
             return
         STATE["running"] = True
-        STATE["logs"].append("\n>>> [启动] 正在唤醒无人值守批量研发总控 (batch_runner.py)...\n")
+        append_log(">>> [启动] 正在唤醒无人值守批量研发总控 (batch_runner.py)...\n", reset=True)
     exit_code = -1
     try:
         env = os.environ.copy()
@@ -89,14 +112,11 @@ def run_pipeline_worker() -> None:
         )
         assert proc.stdout is not None
         for line in proc.stdout:
-            with LOCK:
-                STATE["logs"].append(line)
+            append_log(line)
         exit_code = proc.wait()
-        with LOCK:
-            STATE["logs"].append(f"\n>>> [结束] 本轮流水线执行完毕 (退出码: {exit_code})。\n")
+        append_log(f"\n>>> [结束] 本轮流水线执行完毕 (退出码: {exit_code})。\n")
     except Exception as exc:
-        with LOCK:
-            STATE["logs"].append(f"\n>>> [异常] 执行出错: {exc}\n")
+        append_log(f"\n>>> [异常] 执行出错: {exc}\n")
     finally:
         with LOCK:
             STATE["running"] = False
