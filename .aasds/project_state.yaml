@@ -4,22 +4,19 @@
   "worktree_base_dir": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001-worktrees",
   "active_task": {
     "status": "IDLE",
-    "updated_at": "2026-11-24T15:22:20.710909+00:00"
+    "updated_at": "2026-11-24T17:03:01.330425+00:00"
   },
   "last_completed_task": {
-    "task_id": "01a20e24-bba6-705d-8d67-9476a0c341c9",
-    "contract_hash": "sha256:31613dd827a563cfca6b85a270460fec3a4e706c22dc32b8091a81aee2b63462",
+    "task_id": "01a20e81-f153-7d93-ab81-61e45a4001f0",
+    "contract_hash": "sha256:8d3a30c0ede92eedac780cb612496ca2c412305cfc0c63bdf9812798a6cb7a49",
     "status": "MERGED",
-    "base_sha": "d8df1edea916fb0faf520d8835c3a7e4cbc6716a",
-    "worktree_path": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001-worktrees\\TASK-01a20e24",
-    "branch": "task/01a20e24",
-    "updated_at": "2026-11-24T15:22:17.795831+00:00",
-    "changed_files": [
-      "scripts/agent_handoff_contract.py",
-      "tests/test_agent_handoff_contract.py"
-    ],
-    "patch_sha256": "79e025e02474b320e51a19aa95cf71a1a2d02da65e4218b6a11cfd38c052b865",
-    "evidence_dir": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001\\.aasds\\evidence\\01a20e24-bba6-705d-8d67-9476a0c341c9",
-    "merged_at": "2026-11-24T15:22:20.710909+00:00"
+    "base_sha": "7585a12ae55eb2ddda21fec92661e47d41283abf",
+    "worktree_path": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001-worktrees\\TASK-01a20e81",
+    "branch": "task/01a20e81",
+    "updated_at": "2026-11-24T17:02:57.076856+00:00",
+    "changed_files": [],
+    "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "evidence_dir": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001\\.aasds\\evidence\\01a20e81-f153-7d93-ab81-61e45a4001f0",
+    "merged_at": "2026-11-24T17:03:01.330425+00:00"
   }
 }
