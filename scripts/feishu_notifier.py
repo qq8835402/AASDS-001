@@ -1,0 +1,45 @@
+﻿"""Zero-dependency Feishu custom bot webhook notifier."""
+import json
+import os
+from pathlib import Path
+import urllib.request
+
+ROOT = Path(__file__).resolve().parent.parent
+ENV_PATH = ROOT / ".env"
+
+
+def load_feishu_webhook() -> str:
+    url = os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
+    if url:
+        return url
+    if ENV_PATH.exists():
+        for line in ENV_PATH.read_text(encoding="utf-8", errors="ignore").splitlines():
+            s = line.strip()
+            if s.startswith("FEISHU_WEBHOOK_URL=") and not s.startswith("#"):
+                return s.split("=", 1)[1].strip().strip('"').strip("'")
+    return ""
+
+
+def save_feishu_webhook(url: str) -> None:
+    clean = url.strip()
+    lines = ENV_PATH.read_text(encoding="utf-8").splitlines() if ENV_PATH.exists() else []
+    updated = [ln for ln in lines if not ln.strip().startswith("FEISHU_WEBHOOK_URL=")]
+    if clean:
+        updated.append(f"FEISHU_WEBHOOK_URL={clean}")
+    ENV_PATH.write_text("\n".join(updated).strip() + "\n", encoding="utf-8")
+
+
+def send_feishu_text(text: str, webhook_url: str = "") -> tuple[bool, str]:
+    target = (webhook_url or load_feishu_webhook()).strip()
+    if not target:
+        return False, "未配置 FEISHU_WEBHOOK_URL"
+    payload = json.dumps({"msg_type": "text", "content": {"text": text}}, ensure_ascii=False).encode("utf-8")
+    req = urllib.request.Request(target, data=payload, headers={"Content-Type": "application/json; charset=utf-8"}, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            body = json.loads(resp.read().decode("utf-8", errors="replace"))
+            if body.get("code", 0) == 0:
+                return True, "发送成功"
+            return False, f"飞书返回错误: {body.get('msg', body)}"
+    except Exception as exc:
+        return False, f"网络请求失败: {exc}"

@@ -1,4 +1,4 @@
-﻿"""Local Web Commander UI for batch importing cards and running unattended R&D."""
+﻿"""Local Web Commander UI for batch importing cards, Feishu alerts, and log copy."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -7,6 +7,8 @@ import re
 import subprocess
 import sys
 import threading
+
+from scripts.feishu_notifier import load_feishu_webhook, save_feishu_webhook, send_feishu_text
 
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE_DIR = ROOT / "queue"
@@ -47,12 +49,30 @@ def split_and_save_cards(raw_text: str) -> list[str]:
     return saved
 
 
+def notify_run_finished(exit_code: int) -> None:
+    if not load_feishu_webhook():
+        return
+    done_list = sorted(p.name for p in DONE_DIR.glob("*.md"))
+    fail_list = sorted(p.name for p in FAILED_DIR.glob("*.md"))
+    msg = (
+        f"【AASDS-001 无人值守流水线战报】\n"
+        f"运行状态：已完成 (退出码: {exit_code})\n"
+        f"✅ 已质检入库 ({len(done_list)} 个)：{', '.join(done_list) if done_list else '无'}\n"
+        f"⚠️ 隔离待排查 ({len(fail_list)} 个)：{', '.join(fail_list) if fail_list else '无'}\n"
+        f"请回电脑端点击【一键复制完整战报】查看详细审计日志。"
+    )
+    ok, info = send_feishu_text(msg)
+    with LOCK:
+        STATE["logs"].append(f">>> [飞书通知] {'已推送至飞书群' if ok else '推送失败: ' + info}\n")
+
+
 def run_pipeline_worker() -> None:
     with LOCK:
         if STATE["running"]:
             return
         STATE["running"] = True
         STATE["logs"].append("\n>>> [启动] 正在唤醒无人值守批量研发总控 (batch_runner.py)...\n")
+    exit_code = -1
     try:
         env = os.environ.copy()
         env["PYTHONPATH"] = str(ROOT)
@@ -71,36 +91,40 @@ def run_pipeline_worker() -> None:
         for line in proc.stdout:
             with LOCK:
                 STATE["logs"].append(line)
-        proc.wait()
+        exit_code = proc.wait()
         with LOCK:
-            STATE["logs"].append(f"\n>>> [结束] 本轮流水线执行完毕 (退出码: {proc.returncode})。\n")
+            STATE["logs"].append(f"\n>>> [结束] 本轮流水线执行完毕 (退出码: {exit_code})。\n")
     except Exception as exc:
         with LOCK:
             STATE["logs"].append(f"\n>>> [异常] 执行出错: {exc}\n")
     finally:
         with LOCK:
             STATE["running"] = False
+        notify_run_finished(exit_code)
 
 
 HTML_PAGE = r"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>自动化研发指挥官</title>
 <style>
 body{font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f4f6f9;margin:0;padding:24px;color:#1f2937}
-.wrap{max-width:1080px;margin:0 auto;display:grid;gap:18px}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:18px}
 .header{background:#111827;color:#fff;padding:18px 24px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
 .header h1{margin:0;font-size:20px}.badge{background:#10b981;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
-.grid{display:grid;grid-template-columns:1.2fr 0.8fr;gap:18px}
-.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-h2{margin:0 0 12px;font-size:16px}
-textarea{width:100%;height:260px;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:12px;font-size:13px;line-height:1.5;resize:vertical}
-.btns{display:flex;gap:10px;margin-top:12px;align-items:center}
-button{border:none;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:1.15fr 0.85fr;gap:18px}
+.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.06);min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
+h2{margin:0 0 12px;font-size:16px}.card-head h2{margin:0}
+textarea{width:100%;height:230px;box-sizing:border-box;border:1px solid #d1d5db;border-radius:8px;padding:12px;font-size:13px;line-height:1.5;resize:vertical}
+input[type=text]{flex:1;border:1px solid #d1d5db;border-radius:8px;padding:8px 12px;font-size:13px}
+.btns{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
+button{border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer}
 .btn-import{background:#2563eb;color:#fff}.btn-start{background:#059669;color:#fff}
+.btn-copy{background:#334155;color:#fff}.btn-feishu{background:#0ea5e9;color:#fff}
 button:disabled{opacity:.5;cursor:not-allowed}
-#tip{margin-top:10px;font-size:13px;font-weight:600;color:#059669}
-.qbox{font-size:13px;line-height:1.8}.tag{display:inline-block;padding:2px 8px;border-radius:6px;margin:2px 4px 2px 0;font-family:monospace}
+#tip,#ftip{margin-top:8px;font-size:13px;font-weight:600;color:#059669}
+.qbox{font-size:13px;line-height:1.8}.tag{display:inline-block;padding:2px 8px;border-radius:6px;margin:2px 4px 2px 0;font-family:monospace;word-break:break-all}
 .t-wait{background:#fef3c7;color:#92400e}.t-done{background:#d1fae5;color:#065f46}.t-fail{background:#fee2e2;color:#991b1b}
-pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;height:260px;overflow:auto;font-size:12px;line-height:1.5;margin:0}
+pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;height:300px;overflow:auto;font-size:12px;line-height:1.5;margin:0;white-space:pre-wrap;word-break:break-word}
 </style></head><body><div class="wrap">
 <div class="header"><h1>自动化研发指挥官 · AASDS-001</h1><span class="badge" id="status">🟢 待命就绪</span></div>
 <div class="grid">
@@ -112,6 +136,13 @@ pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;height:260px
       <button type="button" class="btn-start" id="startBtn" onclick="startRun()">🚀 启动无人值守流水线</button>
     </div>
     <div id="tip"></div>
+    <hr style="border:none;border-top:1px solid #eee;margin:14px 0">
+    <div style="font-size:13px;font-weight:600;margin-bottom:6px">🔔 飞书完成通知（选填，留空则不推送）</div>
+    <div class="btns" style="margin-top:0">
+      <input type="text" id="feishuUrl" placeholder="粘贴飞书群自定义机器人 Webhook 地址 (https://open.feishu.cn/open-apis/bot/v2/hook/...)">
+      <button type="button" class="btn-feishu" onclick="saveFeishu()">💾 保存并测试推送</button>
+    </div>
+    <div id="ftip"></div>
   </div>
   <div class="card">
     <h2>2. 研发任务队列看板</h2>
@@ -122,18 +153,29 @@ pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:8px;height:260px
     </div>
   </div>
 </div>
-<div class="card"><h2>3. 无人值守施工与独立质检实时战报</h2><pre id="logs"></pre></div>
+<div class="card">
+  <div class="card-head">
+    <h2>3. 无人值守施工与独立质检实时战报</h2>
+    <button type="button" class="btn-copy" id="copyBtn" onclick="copyLogs()">📋 一键复制完整战报</button>
+  </div>
+  <pre id="logs"></pre>
+</div>
 </div>
 <script>
+let feishuLoaded=false;
 async function refresh(){
   const r=await fetch('/api/status');const d=await r.json();
   document.getElementById('status').textContent=d.running?'⚡ 流水线全速运转中...':'🟢 待命就绪';
   document.getElementById('startBtn').disabled=d.running;
+  if(!feishuLoaded && d.feishu_url){document.getElementById('feishuUrl').value=d.feishu_url;feishuLoaded=true;}
   const render=(arr,cls)=>arr.length?arr.map(x=>`<span class="tag ${cls}">${x}</span>`).join(''):'<span style="color:#9ca3af">暂无</span>';
   document.getElementById('q_wait').innerHTML=render(d.queue,'t-wait');
   document.getElementById('q_done').innerHTML=render(d.done,'t-done');
   document.getElementById('q_fail').innerHTML=render(d.failed,'t-fail');
-  const pre=document.getElementById('logs');pre.textContent=d.logs;pre.scrollTop=pre.scrollHeight;
+  const pre=document.getElementById('logs');
+  const atBottom=pre.scrollHeight-pre.scrollTop-pre.clientHeight<60;
+  pre.textContent=d.logs;
+  if(atBottom)pre.scrollTop=pre.scrollHeight;
 }
 async function importCards(){
   const tip=document.getElementById('tip');
@@ -150,8 +192,28 @@ async function startRun(){
   const tip=document.getElementById('tip');
   await fetch('/api/start',{method:'POST'});
   tip.style.color='#059669';
-  tip.textContent='🚀 无人值守流水线已启动，可随时离开电脑桌！';
+  tip.textContent='🚀 无人值守流水线已启动，完成后将自动通知并生成战报！';
   refresh();
+}
+async function saveFeishu(){
+  const ftip=document.getElementById('ftip');
+  const url=document.getElementById('feishuUrl').value;
+  ftip.style.color='#2563eb';ftip.textContent='正在保存并发送测试消息...';
+  const r=await fetch('/api/feishu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:url})});
+  const d=await r.json();
+  ftip.style.color=r.ok?'#059669':'#dc2626';
+  ftip.textContent=(r.ok?'✅ ':'❌ ')+d.message;
+}
+async function copyLogs(){
+  const btn=document.getElementById('copyBtn');
+  const txt=document.getElementById('logs').textContent;
+  try{
+    await navigator.clipboard.writeText(txt);
+  }catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+  }
+  btn.textContent='✅ 已复制到剪贴板，去粘贴即可';
+  setTimeout(()=>{btn.textContent='📋 一键复制完整战报';},2500);
 }
 setInterval(refresh,1500);refresh();
 </script></body></html>"""
@@ -177,10 +239,11 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 payload = {
                     "running": STATE["running"],
-                    "logs": "".join(STATE["logs"][-200:]),
+                    "logs": "".join(STATE["logs"][-2000:]),
                     "queue": sorted(p.name for p in QUEUE_DIR.glob("*.md") if p.name != "README.md"),
                     "done": sorted(p.name for p in DONE_DIR.glob("*.md")),
                     "failed": sorted(p.name for p in FAILED_DIR.glob("*.md")),
+                    "feishu_url": load_feishu_webhook(),
                 }
             self._send(200, json.dumps(payload, ensure_ascii=False))
         else:
@@ -189,15 +252,24 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         length = int(self.headers.get("Content-Length", "0"))
         raw = self.rfile.read(length).decode("utf-8") if length else "{}"
+        data = json.loads(raw) if raw else {}
         if self.path == "/api/import":
             try:
-                files = split_and_save_cards(json.loads(raw).get("text", ""))
+                files = split_and_save_cards(data.get("text", ""))
                 self._send(200, json.dumps({"files": files}, ensure_ascii=False))
             except Exception as exc:
                 self._send(400, json.dumps({"error": str(exc)}, ensure_ascii=False))
         elif self.path == "/api/start":
             threading.Thread(target=run_pipeline_worker, daemon=True).start()
             self._send(200, '{"ok":true}')
+        elif self.path == "/api/feishu":
+            url = data.get("url", "").strip()
+            save_feishu_webhook(url)
+            if not url:
+                self._send(200, json.dumps({"message": "已清空飞书推送配置"}, ensure_ascii=False))
+                return
+            ok, info = send_feishu_text("【AASDS-001 自动化研发指挥官】飞书推送通道测试成功！后续流水线跑完将自动向本群发送汇总战报。", url)
+            self._send(200 if ok else 400, json.dumps({"message": info}, ensure_ascii=False))
         else:
             self._send(404, '{"error":"not found"}')
 
