@@ -4,19 +4,19 @@
   "worktree_base_dir": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001-worktrees",
   "active_task": {
     "status": "IDLE",
-    "updated_at": "2026-11-24T17:03:01.330425+00:00"
+    "updated_at": "2026-11-24T17:27:34.920568+00:00"
   },
   "last_completed_task": {
-    "task_id": "01a20e81-f153-7d93-ab81-61e45a4001f0",
-    "contract_hash": "sha256:8d3a30c0ede92eedac780cb612496ca2c412305cfc0c63bdf9812798a6cb7a49",
+    "task_id": "01a20e97-e189-7312-ae3d-70432a6ed957",
+    "contract_hash": "sha256:bdf09b099077f2c7e5620083ac72b7e4aa51fc020d24dcd3a5252a9a1d11fa5d",
     "status": "MERGED",
-    "base_sha": "7585a12ae55eb2ddda21fec92661e47d41283abf",
-    "worktree_path": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001-worktrees\\TASK-01a20e81",
-    "branch": "task/01a20e81",
-    "updated_at": "2026-11-24T17:02:57.076856+00:00",
+    "base_sha": "b84bf4b8226e07f61d320e17fa486ef113867d80",
+    "worktree_path": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001-worktrees\\TASK-01a20e97",
+    "branch": "task/01a20e97",
+    "updated_at": "2026-11-24T17:27:32.112817+00:00",
     "changed_files": [],
     "patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "evidence_dir": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001\\.aasds\\evidence\\01a20e81-f153-7d93-ab81-61e45a4001f0",
-    "merged_at": "2026-11-24T17:03:01.330425+00:00"
+    "evidence_dir": "C:\\Users\\qq883\\Documents\\ChatGPT\\自动化开发\\AASDS-001\\.aasds\\evidence\\01a20e97-e189-7312-ae3d-70432a6ed957",
+    "merged_at": "2026-11-24T17:27:34.920568+00:00"
   }
 }
