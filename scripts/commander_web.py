@@ -39,7 +39,7 @@ def append_log(line: str, reset: bool = False) -> None:
             with REPORT_FILE.open("a", encoding="utf-8") as f:
                 f.write(line)
 
-LOCK = threading.Lock()
+LOCK = threading.RLock()
 STATE = {"running": False, "logs": load_saved_logs()}
 
 
