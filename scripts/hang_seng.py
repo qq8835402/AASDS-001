@@ -29,7 +29,9 @@ class HangSengError(RuntimeError):
 
 
 def _default_fetch(url: str, timeout: float) -> dict[str, Any]:
-    with urlopen(url, timeout=timeout) as response:
+    from urllib.request import Request
+    req = Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
+    with urlopen(req, timeout=timeout) as response:
         import json
 
         return json.loads(response.read().decode("utf-8"))
