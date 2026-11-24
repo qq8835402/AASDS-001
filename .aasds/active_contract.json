@@ -1,12 +1,12 @@
 {
-  "task_id": "019ab300-0000-7000-8000-000000000001",
+  "task_id": "01a20b02-f5e0-75e2-896d-70806af0fbaa",
   "task_version": 1,
   "contract_schema_version": "1.2.1",
   "governance_profile": "lite",
   "autonomy_profile": "supervised",
   "risk_classification": "R1",
   "base_ref": "main",
-  "task_description": "在 scripts/ 目录下创建 hello_gate.py，提供一个检查文件后缀是否合法的纯函数 is_allowed_extension(filename: str, allowed_exts: list[str]) -> bool，并在 tests/test_hello_gate.py 中编写对应的 pytest 单元测试。",
+  "task_description": "在 scripts/ 下写一个读取恒生指数行情的小模块。同时在 tests/ 下编写对应的 pytest 单元测试（严禁依赖外网实时请求，网络调用请使用 mock 测试）。",
   "allowed_paths": [
     "scripts/**",
     "tests/**"
@@ -15,12 +15,18 @@
     "docs/**",
     ".aasds/**",
     "governance/**",
-    "scripts/orchestrator.py"
+    "scripts/orchestrator.py",
+    "scripts/new_task.py"
   ],
   "test_commands": [
     {
       "command_id": "unit-test",
-      "argv": ["python", "-m", "pytest", "-q"],
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q"
+      ],
       "working_directory": ".",
       "timeout_seconds": 120
     }
