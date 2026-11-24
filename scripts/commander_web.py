@@ -1,4 +1,4 @@
-"""Local Web Commander UI for batch importing cards and running unattended R&D."""
+﻿"""Local Web Commander UI for batch importing cards and running unattended R&D."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -7,7 +7,6 @@ import re
 import subprocess
 import sys
 import threading
-import webbrowser
 
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE_DIR = ROOT / "queue"
@@ -16,12 +15,6 @@ FAILED_DIR = QUEUE_DIR / "failed"
 
 STATE = {"running": False, "logs": ["[就绪] 自动化研发指挥官已上线，请导入《需求冻结卡》后点击发车。\n"]}
 LOCK = threading.Lock()
-
-
-if sys.stdout is None:
-    sys.stdout = open(os.devnull, "w", encoding="utf-8")
-if sys.stderr is None:
-    sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
 
 def ensure_dirs() -> None:
@@ -64,13 +57,9 @@ def run_pipeline_worker() -> None:
         env = os.environ.copy()
         env["PYTHONPATH"] = str(ROOT)
         env["PYTHONUTF8"] = "1"
-        env = os.environ.copy()
-        env["PYTHONPATH"] = str(ROOT)
-        env["PYTHONUTF8"] = "1"
         proc = subprocess.Popen(
             [sys.executable, "-u", str(ROOT / "scripts" / "batch_runner.py")],
             cwd=str(ROOT),
-            env=env,
             env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
@@ -214,18 +203,14 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    try:
-        ensure_dirs()
-        (ROOT / ".aasds").mkdir(parents=True, exist_ok=True)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        url = f"http://127.0.0.1:{server.server_address[1]}"
-        (ROOT / ".aasds" / "web_url.txt").write_text(url, encoding="utf-8")
-        print(f"自动化研发指挥官已启动: {url}")
-        server.serve_forever()
-    except Exception as exc:
-        (ROOT / ".aasds").mkdir(parents=True, exist_ok=True)
-        (ROOT / ".aasds" / "web_boot.log").write_text(str(exc), encoding="utf-8")
-        raise
+    ensure_dirs()
+    (ROOT / ".aasds").mkdir(parents=True, exist_ok=True)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    url = f"http://127.0.0.1:{server.server_address[1]}"
+    (ROOT / ".aasds" / "web_url.txt").write_text(url, encoding="utf-8")
+    print(f"自动化研发指挥官已启动: {url}")
+    server.serve_forever()
+
 
 if __name__ == "__main__":
     main()

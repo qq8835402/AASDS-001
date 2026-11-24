@@ -2,3 +2,10 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .aasds/evidence/
+
+.env
+
+queue/*.md
+!queue/README.md
+queue/done/
+queue/failed/
