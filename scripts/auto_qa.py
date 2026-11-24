@@ -34,7 +34,7 @@ def _http_post(url: str, payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_auto_qa(contract_text: str, patch_text: str, test_log: str, api_key: str,
-                model: str = 'gemini-2.5-flash',
+                model: str = 'gemini-flash-lite-latest',
                 http_post: Callable[[str, dict[str, Any]], dict[str, Any]] | None = None,
                 sleep_fn: Callable[[float], None] = time.sleep) -> dict[str, Any]:
     if not contract_text or not patch_text:
@@ -65,7 +65,7 @@ def run_auto_qa(contract_text: str, patch_text: str, test_log: str, api_key: str
             return {'passed': result['passed'], 'summary': result['summary'],
                     'issues': [] if result['passed'] else [str(issue) for issue in result['issues']]}
         except urllib.error.HTTPError as exc:
-            if exc.code == 429 and attempt < 2:
+            if exc.code in {429, 500, 502, 503, 504} and attempt < 2:
                 sleep_fn(15)
                 continue
             raise RuntimeError('Gemini API 请求失败') from exc
