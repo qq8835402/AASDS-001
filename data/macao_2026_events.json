@@ -1,0 +1,93 @@
+﻿{
+  "publication_meta": {
+    "publication_id": "macao-2026-editorial-lookbook",
+    "title": "MACAO 2026 · 澳门年度文化与节庆盛事数字画册",
+    "subtitle": "文旅融合 · 创意城市美食之都 · 中葡文化交流平台",
+    "edition": "2026 年度典藏版（5 关防幻觉质检认证）"
+  },
+  "sources": [
+    {"source_id": "mgto_calendar_2026", "name": "澳门特别行政区政府旅遊局 2026 盛事日历", "url": "https://www.macaotourism.gov.mo/zh-hant/events/calendar"},
+    {"source_id": "mgto_gastronomy_2026", "name": "澳门特区政府新闻局 · 2026 国际美食之都嘉年华公报", "url": "https://www.gov.mo/en/news/395115/"},
+    {"source_id": "mgto_light_2026", "name": "澳门特区政府新闻局 · 2026 澳门国际光影节新闻发布", "url": "https://www.gov.mo/zh-hant/news/1282867/"}
+  ],
+  "events": [
+    {
+      "event_id": "MC26-01",
+      "season": "春季 · 新春贺岁",
+      "title": "2026「欢乐春节」贺岁盛事暨无人机烟花汇演",
+      "title_en": "2026 Chinese New Year Celebrations & Drone Fireworks",
+      "date_range": "2026-02-17 至 2026-02-28",
+      "district": "新口岸填海区 / 澳门旅游塔对开海面",
+      "category": "节庆巡游 · 夜间盛事",
+      "admission": "免费观赏",
+      "highlight": "纳入国家文旅部「欢乐春节」框架，花车巡游联动无人机编队与海上烟花汇演。",
+      "accent": "#f59e0b",
+      "source_ref": "mgto_calendar_2026"
+    },
+    {
+      "event_id": "MC26-02",
+      "season": "春季 · 美食之都",
+      "title": "2026 澳门国际美食之都嘉年华",
+      "title_en": "2026 International Cities of Gastronomy Fest, Macao",
+      "date_range": "2026-03-20 起（为期十日）",
+      "district": "澳门渔人码头 / 科学馆前地",
+      "category": "旅游 + 美食 + 创意",
+      "admission": "免费入场",
+      "highlight": "汇聚全球联合国创意城市网络美食之都名厨，呈现跨文化厨艺展示与美酒佳肴市集。",
+      "accent": "#ec4899",
+      "source_ref": "mgto_gastronomy_2026"
+    },
+    {
+      "event_id": "MC26-03",
+      "season": "夏季 · 竞渡传统",
+      "title": "2026 澳门国际龙舟赛",
+      "title_en": "2026 Macao International Dragon Boat Races",
+      "date_range": "2026-06-13、14 及 19 日",
+      "district": "南湾湖水上活动中心",
+      "category": "体育盛事 · 非遗民俗",
+      "admission": "免费观赛",
+      "highlight": "端午佳节海内外劲旅竞逐南湾湖，融合传统龙舟竞技与嘉年华文创演艺。",
+      "accent": "#06b6d4",
+      "source_ref": "mgto_calendar_2026"
+    },
+    {
+      "event_id": "MC26-04",
+      "season": "秋季 · 中葡艺术",
+      "title": "第八届「相约澳门——中葡文化艺术节」",
+      "title_en": "8th Encounter in Macao – China-Portugal Cultural & Arts Festival",
+      "date_range": "2026-10-23 至 2027-01-29",
+      "district": "全澳多区 / 氹仔嘉模会堂",
+      "category": "文化艺术 · 中葡平台",
+      "admission": "部分免费 / 专场购票",
+      "highlight": "涵盖葡韵嘉年华、中葡绘本书展、澳门中乐团与葡语系艺术家跨界音乐会。",
+      "accent": "#8b5cf6",
+      "source_ref": "mgto_calendar_2026"
+    },
+    {
+      "event_id": "MC26-05",
+      "season": "秋末 · 烟火滋味",
+      "title": "第 26 届澳门美食节",
+      "title_en": "26th Macau Food Festival",
+      "date_range": "2026-11-20 至 2026-12-06",
+      "district": "澳门西湾湖广场",
+      "category": "地道风味 · 夜间经济",
+      "admission": "免费入场（现场消费）",
+      "highlight": "连续 17 日集结约 150 个本地特色美食摊位，同步举办全球中餐厨艺锦标赛。",
+      "accent": "#f97316",
+      "source_ref": "mgto_calendar_2026"
+    },
+    {
+      "event_id": "MC26-06",
+      "season": "冬季 · 星光夜游",
+      "title": "2026 澳门国际光影节（Light up Macao 2026）",
+      "title_en": "Light up Macao 2026",
+      "date_range": "2026-12-05 至 2027-01-10（18:00–22:00）",
+      "district": "四大核心社区展区及妈阁塘片区",
+      "category": "光影艺术 · 社区漫游",
+      "admission": "免费体验",
+      "highlight": "以「星光」为主题点亮四大社区，妈阁塘片区上演西班牙团队《Bloobs》激光视听秀及「Tipsy Glow」夜派对。",
+      "accent": "#38bdf8",
+      "source_ref": "mgto_light_2026"
+    }
+  ]
+}
