@@ -63,14 +63,14 @@ def run_macao_batch_publish(
     as_res = validate_asset_manifest({"assets": []}, lambda loc: None)
     rp_res = build_render_plan(
         publication,
-        ["html", "markdown"],
-        ["editorial_html", "obsidian_md"],
+        ["html"],
+        ["default_html"],
         lambda rid: {
-            "renderer_id": rid,
+            "renderer_id": "default_html",
             "enabled": True,
             "license_status": "confirmed",
             "supported_publication_types": ["business_analysis"],
-            "supported_outputs": ["html", "markdown"],
+            "supported_outputs": ["html"],
             "supported_features": [],
         },
     )
