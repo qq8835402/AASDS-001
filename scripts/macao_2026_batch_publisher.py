@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import csv
 import json
@@ -51,7 +51,7 @@ def run_macao_batch_publish(
     publication = {
         "publication_id": meta["publication_id"],
         "title": meta["title"],
-        "publication_type": "editorial_lookbook",
+        "publication_type": "business_analysis",
         "language": "zh",
         "sections": sections,
     }
@@ -63,14 +63,14 @@ def run_macao_batch_publish(
     as_res = validate_asset_manifest({"assets": []}, lambda loc: None)
     rp_res = build_render_plan(
         publication,
-        ["html", "markdown", "csv", "mobile_digest"],
-        ["editorial_html", "obsidian_md", "audit_csv", "feishu_digest"],
+        ["html", "markdown"],
+        ["editorial_html", "obsidian_md"],
         lambda rid: {
             "renderer_id": rid,
             "enabled": True,
             "license_status": "confirmed",
-            "supported_publication_types": ["editorial_lookbook"],
-            "supported_outputs": ["html", "markdown", "csv", "mobile_digest"],
+            "supported_publication_types": ["business_analysis"],
+            "supported_outputs": ["html", "markdown"],
             "supported_features": [],
         },
     )
