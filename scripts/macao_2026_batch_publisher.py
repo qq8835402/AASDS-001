@@ -23,7 +23,7 @@ def run_macao_batch_publish(
     out_dir: Path = ROOT / "reports/macao_2026",
     push_feishu: bool = False,
 ) -> dict[str, Any]:
-    raw = json.loads(data_path.read_text(encoding="utf-8"))
+    raw = json.loads(data_path.read_text(encoding="utf-8-sig"))
     meta = raw["publication_meta"]
     sources = {s["source_id"]: s for s in raw["sources"]}
     events: list[dict[str, Any]] = raw["events"]
@@ -238,3 +238,4 @@ function filterSeason(s, btn) {{
 if __name__ == "__main__":
     res = run_macao_batch_publish(push_feishu=False)
     print(json.dumps(res, ensure_ascii=False, indent=2))
+
