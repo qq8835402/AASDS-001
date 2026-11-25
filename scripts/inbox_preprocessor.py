@@ -25,10 +25,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
+import unicodedata
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -64,6 +67,7 @@ KEY_VALUE_RE = re.compile(r"^[\[【(（]?([^：:\s]{1,14})[\]】)）]?\s*(?:[：
 SEPARATOR_RE = re.compile(r"^[\s\-_=#*~·—─]{3,}$")
 HEADING_RE = re.compile(r"^#{1,6}\s*")
 BULLET_RE = re.compile(r"^(?:[*\-·•]+\s*|[一二三四五六七八九十]+[、.]\s*|\d+[.、)]\s*)")
+SENTENCE_END_RE = re.compile(r"(?:[。！？!?]+|…+|\.{3,})[”’\"'」』）)]*|\.[”’\"'」』）)]*(?=\s|$|[^\x00-\x7f])")
 
 
 # --------------------------------------------------------------------------- #
@@ -76,6 +80,9 @@ class SourceLine:
     source_file: str
     line_no: int
     text: str
+    raw_text: str | None = None
+    line_ending: str = "\n"
+    source_key: str = ""
 
 
 # --------------------------------------------------------------------------- #
@@ -123,11 +130,20 @@ def iter_input_files(input_path: Path) -> list[Path]:
 def collect_source_lines(files: list[Path]) -> list[SourceLine]:
     """按文件顺序收集全部行，行号从 1 计，供信源锁定使用。"""
     bucket: list[SourceLine] = []
+    name_counts = Counter(path.name for path in files)
+    common_parent = Path(os.path.commonpath([str(path.resolve().parent) for path in files])) if files else None
     for path in files:
-        raw = read_docx_lines(path) if path.suffix.lower() in DOCX_SUFFIXES else \
-            path.read_text(encoding=READ_ENCODING).splitlines()
-        for idx, text in enumerate(raw, 1):
-            bucket.append(SourceLine(path.name, idx, text))
+        source_name = path.resolve().relative_to(common_parent).as_posix() if name_counts[path.name] > 1 else path.name
+        if path.suffix.lower() in DOCX_SUFFIXES:
+            raw = [(text, "\n") for text in read_docx_lines(path)]
+        else:
+            with path.open(encoding=READ_ENCODING, newline="") as source:
+                raw = []
+                for line in source.read().splitlines(keepends=True):
+                    text = line.splitlines()[0] if line.splitlines() else ""
+                    raw.append((text, line[len(text):]))
+        for idx, (text, ending) in enumerate(raw, 1):
+            bucket.append(SourceLine(source_name, idx, text, text, ending, str(path.resolve())))
     return bucket
 
 
@@ -146,7 +162,9 @@ def split_blocks(lines: list[SourceLine]) -> list[list[SourceLine]]:
     current: list[SourceLine] = []
     for line in lines:
         stripped = line.text.strip()
-        switching_file = bool(current) and current[-1].source_file != line.source_file
+        switching_file = bool(current) and (
+            (current[-1].source_key or current[-1].source_file) != (line.source_key or line.source_file)
+        )
         if not stripped or SEPARATOR_RE.match(stripped) or switching_file:
             if current:
                 blocks.append(current)
@@ -154,9 +172,11 @@ def split_blocks(lines: list[SourceLine]) -> list[list[SourceLine]]:
             if not stripped or SEPARATOR_RE.match(stripped):
                 continue
         cleaned = clean_text(line.text)
-        if not cleaned:
-            continue
-        current.append(SourceLine(line.source_file, line.line_no, cleaned))
+        current.append(SourceLine(
+            line.source_file, line.line_no, cleaned,
+            line.raw_text if line.raw_text is not None else line.text,
+            line.line_ending, line.source_key,
+        ))
     if current:
         blocks.append(current)
     return blocks
@@ -179,6 +199,8 @@ def parse_block(block: list[SourceLine]) -> tuple[dict[str, str], list[SourceLin
     fields: dict[str, str] = {}
     free: list[SourceLine] = []
     for line in block:
+        if not line.text:
+            continue
         match = KEY_VALUE_RE.match(line.text)
         if match:
             target = field_of_key(match.group(1))
@@ -189,6 +211,14 @@ def parse_block(block: list[SourceLine]) -> tuple[dict[str, str], list[SourceLin
                 continue
         free.append(line)
     return fields, free
+
+
+def prose_title(text: str) -> str:
+    """Use the first complete sentence, or the first 18 characters if unfinished."""
+    text = text.strip()
+    match = SENTENCE_END_RE.search(text)
+    title = text[:match.end()] if match else text[:18]
+    return re.sub(r"\s+", " ", title).strip()
 
 
 # --------------------------------------------------------------------------- #
@@ -219,8 +249,16 @@ def build_events(
 
     for ordinal, block in enumerate(blocks, 1):
         fields, free = parse_block(block)
-        if not fields and len(free) <= 1:
-            # 无任何字段且只有一行的块属于章节标题 / 孤立标注，不构成事件
+        prose = not fields
+        raw_paragraph = "".join(
+            (line.raw_text if line.raw_text is not None else line.text)
+            + (line.line_ending if index < len(block) - 1 else "")
+            for index, line in enumerate(block)
+        ) if prose else ""
+        heading = (block[0].text or raw_paragraph.strip()) if len(block) == 1 else ""
+        if prose and heading and len(heading) <= 15 and not any(
+            unicodedata.category(char).startswith("P") for char in heading
+        ):
             skipped.append({
                 "source_file": block[0].source_file,
                 "line_no": block[0].line_no,
@@ -228,35 +266,34 @@ def build_events(
                 "reason": "章节标题或孤立标注行",
             })
             continue
-        title = clean_text(fields.get("title", ""))
-        if not title and free:
-            title = clean_text(free.pop(0).text)
-        title = title[:60]
-        if len(title) < 2:
-            skipped.append({
-                "source_file": block[0].source_file,
-                "line_no": block[0].line_no,
-                "text": block[0].text[:60],
-                "reason": "标题长度不足",
-            })
-            continue
+        if prose:
+            title = prose_title(raw_paragraph)
+            highlight = raw_paragraph
+        else:
+            # 保持结构化块原有的清洗、标题和亮点规则。
+            block = [line for line in block if line.text]
+            title = clean_text(fields.get("title", ""))
+            if not title and free:
+                title = clean_text(free.pop(0).text)
+            if not title:
+                title = prose_title(next(iter(fields.values())))
+            title = title[:60]
 
-        highlight = fields.get("highlight")
-        if not highlight:
-            # 仅接受成句的自由描述，跳过「表格补录」「备注：（草稿）」这类结构标记，
-            # 避免把排版痕迹误当成事实亮点。
-            for item in free:
-                text = clean_text(item.text).strip()
-                if len(text) >= 8 and not text.startswith(("（", "(", "备注", "注")):
-                    highlight = text[:160]
-                    break
-        if not highlight:
-            highlight = UNSPECIFIED
+            highlight = fields.get("highlight")
+            if not highlight:
+                # 不把排版痕迹当成结构化事件的事实亮点。
+                for item in free:
+                    text = clean_text(item.text).strip()
+                    if len(text) >= 8 and not text.startswith(("（", "(", "备注", "注")):
+                        highlight = text[:160]
+                        break
+            if not highlight:
+                highlight = UNSPECIFIED
 
         source = build_source(block, ordinal)
         sources.append(source)
 
-        missing = [field for field in REQUIRED_FIELDS if not fields.get(field)]
+        missing = [field for field in REQUIRED_FIELDS if not fields.get(field) and not (prose and field == "highlight")]
         if highlight == UNSPECIFIED and "highlight" not in missing:
             missing.append("highlight")
         event = {
