@@ -18,6 +18,12 @@
 - `scripts/inbox_preprocessor.py` 接收 `--input <稿件文件或目录>`、`--photos <照片目录>`、`--out <输出目录>`，可选 `--title`、`--publication-id`、`--feishu`、`--skip-render`。
 - 默认渲染画册并输出信源、缺项与待生成视觉提示词；监听器调用该入口，不使用 `--feishu` 或 `--skip-render`。
 
+## 本地网页控制台
+- 双击当前用户桌面的“AASDS内容出版指挥官”启动，或使用 `.venv\Scripts\python.exe scripts\web_commander.py`。默认浏览器地址为 `http://127.0.0.1:8765/`；端口已占用时打开该地址，须自行确认服务可信。
+- 网页支持项目名称、主副标题及多文件上传、一键生成、进度与缺项、配图候选、提示词复制和 HTTP 沙箱预览；结果保存在同步盘成品输出目录。DOCX 解析仍使用项目现有 `python-docx`。
+- AI 补图上传到项目的 `ai_visuals` 目录，文件名附加 `.aiupload` 后缀以避免监听器误认实拍；目前仅存档，不自动绑定或渲染。需人工核实来源、事实、对应关系与版权。
+- 控制台与监听器使用同一台电脑上的扫描锁；同步软件和其他电脑不受该锁约束。控制台与监听器可能分别生成版本，监听器不读取网页主副标题。更多使用及安全边界见 `scripts/web_commander_ui/README.md`。
+
 ## 输入 JSON 规范
 - publication_meta: {"publication_id": "...", "brand_code": "MACAO 2026", "title": "...", "subtitle": "...", "cover_image": "可选封面图文件名"}
 - sources: [{"source_id": "唯一信源ID", "name": "权威出处名称"}]
