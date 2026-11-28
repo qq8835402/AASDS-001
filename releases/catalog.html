@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AASDS-001 离线书架</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #141414;
+      --bg-elev: #1c1c1c;
+      --fg: #e8e8e8;
+      --muted: #a3a3a3;
+      --line: #3f3f3f;
+      --accent: #d4d4d4;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    body { min-height: 100vh; }
+    .wrap { max-width: 64rem; margin: 0 auto; padding: 2.25rem 1.25rem 3rem; }
+    .eyebrow {
+      margin: 0 0 0.4rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0 0 0.6rem;
+      font-size: 1.55rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .lede { margin: 0 0 1.4rem; color: var(--muted); max-width: 42rem; }
+    .filter-label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+    .filter-label input {
+      display: block;
+      width: 100%;
+      margin-top: 0.4rem;
+      padding: 0.7rem 0.8rem;
+      border: 1px solid var(--line);
+      background: var(--bg-elev);
+      color: var(--fg);
+      font: inherit;
+      min-height: 2.75rem;
+    }
+    .filter-label input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    #filter-status { color: var(--muted); margin: 0 0 1rem; }
+    .shelf {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--line);
+      padding: 1.1rem 1.15rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+    .dir-name {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.75rem;
+      letter-spacing: 0.02em;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .meta { margin: 0; }
+    .meta div {
+      display: grid;
+      grid-template-columns: 5.5rem 1fr;
+      gap: 0.4rem;
+      padding: 0.2rem 0;
+      font-size: 0.88rem;
+    }
+    .meta dt { margin: 0; color: var(--muted); font-weight: 400; }
+    .meta dd { margin: 0; }
+    .card-links {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
+    a.btn {
+      display: block;
+      text-decoration: none;
+      color: #f5f5f5;
+      border: 1px solid var(--line);
+      padding: 0.7rem 0.85rem;
+      min-height: 2.75rem;
+    }
+    a.btn:hover, a.btn:focus { border-color: var(--accent); outline: none; }
+    .empty {
+      border: 1px dashed var(--line);
+      padding: 1.5rem 1.15rem;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">AASDS-001</p>
+      <h1>离线书架</h1>
+      <p class="lede">多期发布包总目录。可在本地或 iPad 离线打开，无需联网。</p>
+      <label class="filter-label">筛选出版物
+        <input type="search" id="catalog-filter" placeholder="按标题、编号或期号筛选" autocomplete="off">
+      </label>
+    </header>
+    <p id="filter-status" hidden>无匹配出版物</p>
+    <section class="shelf" id="shelf">
+      <article class="card" data-release-dir="edition_2026_01" data-title="AASDS-001 GIIE intelligence publication" data-publication-id="AASDS-001-GIIE-INTEL" data-edition="GIIE V2.0">
+        <p class="dir-name">edition_2026_01</p>
+        <h2>AASDS-001 GIIE intelligence publication</h2>
+        <dl class="meta">
+          <div><dt>编号</dt><dd>AASDS-001-GIIE-INTEL</dd></div>
+          <div><dt>期号</dt><dd>GIIE V2.0</dd></div>
+          <div><dt>皮肤模式</dt><dd>all</dd></div>
+          <div><dt>事件</dt><dd>65</dd></div>
+          <div><dt>信源</dt><dd>65</dd></div>
+        </dl>
+        <nav class="card-links" aria-label="AASDS-001 GIIE intelligence publication">
+          <a class="btn" href="edition_2026_01/index.html">双端导航</a>
+          <a class="btn" href="edition_2026_01/aasds_governed_publication_dossier.html">商务情报内参版</a>
+          <a class="btn" href="edition_2026_01/aasds_governed_publication_concierge.html">奢华度假礼宾版</a>
+          <a class="btn" href="edition_2026_01/aasds_governed_publication_checklist.md">校对清单</a>
+        </nav>
+      </article>
+      <article class="card" data-release-dir="edition_2026_01_approved" data-title="AASDS-001 GIIE intelligence publication" data-publication-id="AASDS-001-GIIE-INTEL" data-edition="GIIE V2.0">
+        <p class="dir-name">edition_2026_01_approved</p>
+        <h2>AASDS-001 GIIE intelligence publication</h2>
+        <dl class="meta">
+          <div><dt>编号</dt><dd>AASDS-001-GIIE-INTEL</dd></div>
+          <div><dt>期号</dt><dd>GIIE V2.0</dd></div>
+          <div><dt>皮肤模式</dt><dd>all</dd></div>
+          <div><dt>事件</dt><dd>10</dd></div>
+          <div><dt>信源</dt><dd>10</dd></div>
+        </dl>
+        <nav class="card-links" aria-label="AASDS-001 GIIE intelligence publication">
+          <a class="btn" href="edition_2026_01_approved/index.html">双端导航</a>
+          <a class="btn" href="edition_2026_01_approved/aasds_governed_publication_dossier.html">商务情报内参版</a>
+          <a class="btn" href="edition_2026_01_approved/aasds_governed_publication_concierge.html">奢华度假礼宾版</a>
+          <a class="btn" href="edition_2026_01_approved/aasds_governed_publication_checklist.md">校对清单</a>
+        </nav>
+      </article>
+    </section>
+    <footer>
+      <p>aasds_catalog_builder v1.0</p>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var input = document.getElementById("catalog-filter");
+      var shelf = document.getElementById("shelf");
+      var status = document.getElementById("filter-status");
+      if (!input || !shelf) {
+        return;
+      }
+      var cards = shelf.querySelectorAll(".card");
+      function norm(value) {
+        return String(value || "").toLowerCase();
+      }
+      function apply() {
+        var query = norm(input.value);
+        var visible = 0;
+        for (var i = 0; i < cards.length; i += 1) {
+          var card = cards[i];
+          var haystack = [
+            card.getAttribute("data-title") || "",
+            card.getAttribute("data-publication-id") || "",
+            card.getAttribute("data-edition") || ""
+          ].join(" ").toLowerCase();
+          var show = !query || haystack.indexOf(query) !== -1;
+          card.hidden = !show;
+          if (show) {
+            visible += 1;
+          }
+        }
+        if (status) {
+          status.hidden = (cards.length === 0) || (visible !== 0);
+        }
+      }
+      input.addEventListener("input", apply);
+      input.addEventListener("change", apply);
+    })();
+  </script>
+</body>
+</html>

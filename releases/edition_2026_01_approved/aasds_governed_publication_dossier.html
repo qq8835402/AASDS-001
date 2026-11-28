@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AASDS-001 GIIE intelligence publication</title>
+  <style>
+:root {
+  --bg: #ededef;
+  --bg-elev: #f7f7f6;
+  --bg-inset: #e4e4e6;
+  --ink: #1a1c1e;
+  --ink-muted: #5c6166;
+  --ink-faint: #8a8f94;
+  --line: rgba(26, 28, 30, 0.12);
+  --line-strong: rgba(26, 28, 30, 0.28);
+  --grid: rgba(26, 28, 30, 0.08);
+  --charcoal: #2c2f33;
+  --evidence-red: #9b2335;
+  --evidence-red-soft: rgba(155, 35, 53, 0.12);
+  --approved-green: #1f6b4a;
+  --approved-green-soft: rgba(31, 107, 74, 0.12);
+  --pending-amber: #8a5a14;
+  --pending-amber-soft: rgba(138, 90, 20, 0.12);
+  --focus: #1a1c1e;
+  --badge-ai-bg: rgba(18, 18, 18, 0.66);
+  --badge-ai-fg: #f4f2ef;
+  --badge-ai-border: rgba(244, 242, 239, 0.36);
+  --accent-fallback: #2c2f33;
+  --row-hover: rgba(26, 28, 30, 0.04);
+  --overlay: rgba(26, 28, 30, 0.48);
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC",
+    "WenQuanYi Micro Hei", sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC",
+    "SimSun", serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Sarasa Mono SC",
+    "Noto Sans Mono", "Menlo", Consolas, monospace;
+  --duration-fast: 150ms;
+  --duration-panel: 200ms;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  font-size: 14px;
+}
+
+.event-id,
+.source-id,
+.tabular,
+.count,
+.code,
+.publication-id,
+.result-count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 20;
+  padding: 8px 16px;
+  background: var(--bg-elev);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+.dossier-shell {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 16px;
+  row-gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 48px 64px;
+}
+
+.dossier-shell > .span-12 { grid-column: 1 / -1; }
+.dossier-shell > .span-8 { grid-column: span 8; }
+.dossier-shell > .span-4 { grid-column: span 4; }
+
+@media (max-width: 1023px) {
+  .dossier-shell {
+    grid-template-columns: repeat(8, 1fr);
+    padding: 24px;
+  }
+  .dossier-shell > .span-8,
+  .dossier-shell > .span-4 { grid-column: 1 / -1; }
+}
+
+@media (max-width: 767px) {
+  .dossier-shell {
+    grid-template-columns: repeat(4, 1fr);
+    column-gap: 8px;
+    padding: 16px 16px 72px;
+  }
+}
+
+.dossier-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  max-width: 100%;
+}
+
+.publication-id {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.brand-code,
+.edition,
+.subtitle {
+  margin: 8px 0 0;
+  color: var(--ink-muted);
+  font-size: 13px;
+  line-height: 24px;
+}
+
+.section-title {
+  margin: 0 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+}
+
+.dossier-masthead {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 16px;
+  row-gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 24px;
+}
+
+.masthead-text { grid-column: 1 / -1; }
+.dossier-masthead.has-cover .masthead-text { grid-column: 1 / span 8; }
+.masthead-cover { grid-column: span 4; max-width: 100%; }
+
+@media (max-width: 1023px) {
+  .dossier-masthead.has-cover .masthead-text,
+  .masthead-cover { grid-column: 1 / -1; }
+}
+
+.masthead-cover.media-frame { max-height: 200px; }
+.masthead-cover img { max-height: 200px; object-fit: cover; }
+
+.filter-bar {
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  padding: 16px;
+}
+
+.filter-groups {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: 16px;
+  row-gap: 16px;
+}
+
+.filter-group { grid-column: span 3; }
+@media (max-width: 1023px) { .filter-group { grid-column: span 4; } }
+@media (max-width: 767px) { .filter-group { grid-column: 1 / -1; } }
+
+.filter-group-label {
+  display: block;
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.filter-chip,
+.filter-clear,
+.source-badge,
+.dialog-close,
+.dialog-prev,
+.dialog-next {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  min-height: 32px;
+  padding: 8px 12px;
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  color: var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.filter-chip.is-active {
+  border-color: var(--ink);
+  background: var(--bg-inset);
+}
+
+.filter-clear { margin-top: 16px; }
+
+.result-count {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.matrix-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+}
+
+.matrix {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-elev);
+}
+
+.matrix th,
+.matrix td {
+  border: 1px solid var(--grid);
+  padding: 8px 12px;
+  vertical-align: top;
+  text-align: left;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.matrix thead th {
+  background: var(--bg-inset);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+
+.matrix tbody tr[data-event-id] { cursor: pointer; }
+.matrix tbody tr[data-event-id]:hover { background: var(--row-hover); }
+
+.matrix tr[data-accent] td:first-child {
+  box-shadow: inset 2px 0 0 var(--row-accent, var(--accent-fallback));
+}
+
+.matrix td.is-empty,
+.meta.is-empty {
+  color: var(--ink-faint);
+  font-style: normal;
+}
+
+.title-en {
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+}
+
+@media (max-width: 767px) {
+  .matrix th:first-child,
+  .matrix td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg-elev);
+  }
+  .matrix thead th:first-child { z-index: 3; background: var(--bg-inset); }
+}
+
+.record-list,
+.source-ledger,
+.colophon {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+.record-card {
+  border: 1px solid var(--line);
+  background: var(--bg-elev);
+  padding: 16px;
+  margin: 0 0 16px;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.record-card h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.record-meta, .highlight, .footnote {
+  margin: 0 0 8px;
+  color: var(--ink-muted);
+}
+
+.highlight { color: var(--ink); }
+
+.record-card .media-frame { margin: 16px 0; max-height: 240px; }
+.record-card .media-frame img { max-height: 240px; }
+
+.ledger-list { list-style: none; margin: 0; padding: 0; }
+.ledger-item {
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin: 0 0 8px;
+  background: var(--bg-elev);
+}
+.ledger-item .source-name { margin: 4px 0 8px; }
+.cite-count { margin: 8px 0 0; font-size: 11px; color: var(--ink-muted); }
+.cite-count.is-unused { color: var(--ink-faint); }
+
+.source-badge-wrap { position: relative; display: inline-block; max-width: 100%; }
+
+.source-badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  text-align: left;
+  white-space: normal;
+}
+
+.source-badge .source-id { word-break: break-all; font-size: 11px; }
+
+.source-badge.evidence-url {
+  color: var(--approved-green);
+  border-color: var(--approved-green);
+  background: var(--approved-green-soft);
+}
+
+.source-badge.evidence-local {
+  color: var(--charcoal);
+  border-color: var(--charcoal);
+}
+
+.source-badge.evidence-missing {
+  color: var(--evidence-red);
+  border-color: var(--evidence-red);
+  background: var(--evidence-red-soft);
+  cursor: default;
+}
+
+.source-popover {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: calc(100% + 4px);
+  min-width: 220px;
+  max-width: 360px;
+  padding: 16px;
+  background: var(--bg-elev);
+  border: 1px solid var(--line-strong);
+  box-shadow: none;
+}
+
+.source-popover .quote,
+.source-popover .locator,
+.source-popover .kind,
+.source-popover .url { margin: 0 0 8px; font-size: 12px; line-height: 16px; }
+
+.media-chip {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 16px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink-muted);
+}
+
+.media-chip.photo {
+  color: var(--approved-green);
+  border-color: var(--approved-green);
+  background: var(--approved-green-soft);
+}
+
+.media-chip.ai_visual {
+  color: var(--pending-amber);
+  border-color: var(--pending-amber);
+  background: var(--pending-amber-soft);
+}
+
+.media-frame {
+  position: relative;
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg-inset);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+
+.media-frame > img {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.media-placeholder {
+  min-height: 160px;
+  width: 100%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 7px,
+      var(--grid) 7px,
+      var(--grid) 8px
+    ),
+    var(--bg-inset);
+}
+
+.ai-visual-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 5;
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  padding: 4px 8px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: var(--badge-ai-fg);
+  background: var(--badge-ai-bg);
+  border: 1px solid var(--badge-ai-border);
+  border-radius: 0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media (max-width: 767px) {
+  .ai-visual-badge { font-size: 10px; }
+}
+
+.record-detail {
+  width: min(720px, 100%);
+  max-height: 90vh;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-elev);
+  color: var(--ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.record-detail::backdrop { background: var(--overlay); }
+
+@media (max-width: 767px) {
+  .record-detail {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+  }
+}
+
+.dialog-chrome {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialog-body { padding: 16px 16px 32px; overflow: auto; }
+.dialog-body h2 { margin: 0 0 16px; font-size: 20px; line-height: 24px; }
+.detail-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+.detail-table th, .detail-table td {
+  border: 1px solid var(--grid);
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+  font-size: 14px;
+  line-height: 24px;
+}
+.detail-table th {
+  width: 28%;
+  background: var(--bg-inset);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+#detail-templates { display: none; }
+.data-error {
+  margin: 0;
+  padding: 16px;
+  color: var(--evidence-red);
+  border: 1px solid var(--evidence-red);
+  background: var(--evidence-red-soft);
+}
+
+.print-filter-note { display: none; margin: 8px 0 0; font-size: 12px; color: var(--ink-muted); }
+.colophon { font-size: 11px; color: var(--ink-faint); }
+.colophon p { margin: 0 0 8px; }
+
+.matrix-empty td {
+  text-align: center;
+  color: var(--ink-faint);
+  padding: 24px 12px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+body.dialog-open { overflow: hidden; }
+
+.filter-hint { margin: 8px 0 0; font-size: 11px; color: var(--ink-faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.filter-chip,
+.source-badge,
+.record-card,
+.dialog-close,
+.dialog-prev,
+.dialog-next,
+.filter-clear {
+  transition: border-color var(--duration-fast) var(--ease),
+              background-color var(--duration-fast) var(--ease);
+}
+
+@media print {
+  html, body { background: #fff; color: #111; }
+  .skip-link, .filter-hint, .dialog-chrome, .filter-clear { display: none !important; }
+  .print-filter-note { display: block !important; }
+  .record-detail { display: none !important; }
+  .ai-visual-badge {
+    background: #141414 !important;
+    color: #f4f2ef !important;
+    border-color: #f4f2ef !important;
+    opacity: 0.92;
+  }
+  .matrix th, .matrix td, .detail-table th, .detail-table td {
+    border-color: #bbb;
+  }
+}
+</style>
+</head>
+<body class="skin-intelligence-dossier">
+<a class="skip-link" href="#filters">跳到筛选</a>
+<p class="data-error span-12" id="data-error" hidden>数据无法读取</p>
+<div class="dossier-shell">
+<header class="dossier-masthead span-12"><div class="masthead-text"><p class="publication-id">AASDS-001-GIIE-INTEL</p><p class="brand-code">AASDS-001</p><h1 class="dossier-title">AASDS-001 GIIE intelligence publication</h1><p class="edition">GIIE V2.0</p><p class="print-filter-note" hidden></p></div></header>
+<nav class="filter-bar span-12" id="filters" aria-label="快速筛选"><h2 class="section-title">快速筛选</h2><div class="filter-groups"><div class="filter-group" data-filter-key="season"><span class="filter-group-label">季节 / 篇章</span><div class="filter-chips"><button type="button" class="filter-chip" data-value="未标注" aria-pressed="false">未标注</button></div></div><div class="filter-group" data-filter-key="district"><span class="filter-group-label">空间</span><div class="filter-chips"><button type="button" class="filter-chip" data-value="未标注" aria-pressed="false">未标注</button></div></div><div class="filter-group" data-filter-key="category"><span class="filter-group-label">类型</span><div class="filter-chips"><button type="button" class="filter-chip" data-value="R1_WEAPON_UPGRADE" aria-pressed="false">R1_WEAPON_UPGRADE</button></div></div><div class="filter-group" data-filter-key="media"><span class="filter-group-label">媒体状态</span><div class="filter-chips"><button type="button" class="filter-chip" data-value="无配图" aria-pressed="false">无配图</button></div></div></div><button type="button" class="filter-clear">清空筛选</button><p class="filter-hint">同一组多选为并集，组与组之间为交集。筛选仅在已装载数据上即时裁剪。</p></nav>
+<p class="result-count span-12" aria-live="polite">显示 10 / 共 10 条</p>
+<section class="matrix-wrap span-12" aria-label="数据对比矩阵"><h2 class="section-title">数据对比矩阵</h2><table class="matrix"><thead><tr><th>编号</th><th>盛事</th><th>季节 / 篇章</th><th>时段</th><th>空间</th><th>类型</th><th>入场</th><th>媒体</th><th>信源</th></tr></thead><tbody><tr data-event-id="CASE-20261126-0505" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><td class="event-id">CASE-20261126-0505</td><td><div class="event-title">Warner Bros. Studio Tour London — The Making of Harry Potter（伦敦哈利波特片场官方互动体验）</div></td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td>R1_WEAPON_UPGRADE</td><td>94分 · A级信源</td><td><span class="media-chip media-none">无配图</span></td><td><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0538" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0505-matrix"><span class="source-id">SRC-20261126-0538</span><span class="source-name">Warner Bros. Studio Tour London 官方首页</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0505-matrix"><p class="quote">curl 无重定向 HTTP 200。导航列 2026/2027 专题档期，如 Hogwarts in the Snow 14 Nov 2026 – 17 Jan 2027 等。版权署 Warner Bros. Entertainment Inc.。</p><p class="kind">official_website</p><p class="url"><a href="https://www.wbstudiotour.co.uk/" rel="noopener noreferrer">https://www.wbstudiotour.co.uk/</a></p></div></span></td></tr><tr data-event-id="CASE-20261126-0501" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><td class="event-id">CASE-20261126-0501</td><td><div class="event-title">teamLab Planets TOKYO / teamLab Borderless TOKYO（艺术集体 teamLab 东京两座官方沉浸馆；同运营方只占一席）</div></td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td>R1_WEAPON_UPGRADE</td><td>92分 · A级信源</td><td><span class="media-chip media-none">无配图</span></td><td><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0501" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0501-matrix"><span class="source-id">SRC-20261126-0501</span><span class="source-name">teamLab 官方首页</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0501-matrix"><p class="quote">curl 无重定向 HTTP 200。首页可打开，版权署 teamLab。</p><p class="kind">official_website</p><p class="url"><a href="https://www.teamlab.art/" rel="noopener noreferrer">https://www.teamlab.art/</a></p></div></span></td></tr><tr data-event-id="CASE-20261126-0609" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><td class="event-id">CASE-20261126-0609</td><td><div class="event-title">OSAKA AMAZING PASS / 大阪周游卡（交通+景点一卡通）</div></td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td>R1_WEAPON_UPGRADE</td><td>92分 · A级信源</td><td><span class="media-chip media-none">无配图</span></td><td><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0662" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0609-matrix"><span class="source-id">SRC-20261126-0662</span><span class="source-name">大阪周遊パス官方首页 | スルッとKANSAI</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0609-matrix"><p class="quote">curl HTTP 200。标题写観光スポット約40カ所で入場が可能、電車・バスに乗り放題。可见标准版票价 ￥3,500 / ￥5,000，并预告关西空港版28小时券自10月1日起发售。版权署 SURUTTO KANSAI，购票走 スルッとQRtto。</p><p class="kind">official_website</p><p class="url"><a href="https://osaka-amazing-pass.com/" rel="noopener noreferrer">https://osaka-amazing-pass.com/</a></p></div></span></td></tr><tr data-event-id="CASE-20261126-0607" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><td class="event-id">CASE-20261126-0607</td><td><div class="event-title">Paris Museum Pass（巴黎博物馆通票）</div></td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td>R1_WEAPON_UPGRADE</td><td>91分 · A级信源</td><td><span class="media-chip media-none">无配图</span></td><td><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0654" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0607-matrix"><span class="source-id">SRC-20261126-0654</span><span class="source-name">PARIS MUSEUM PASS 官网首页（法文）</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0607-matrix"><p class="quote">本机 curl HTTP 403，Cloudflare。关键价目与规则以英文首页、/pass 与销售条件页的 WebFetch 正文为准。</p><p class="kind">official_website</p><p class="url"><a href="https://www.parismuseumpass.fr/" rel="noopener noreferrer">https://www.parismuseumpass.fr/</a></p></div></span></td></tr><tr data-event-id="CASE-20261126-0401" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><td class="event-id">CASE-20261126-0401</td><td><div class="event-title">DZT Knowledge Graph / Open Data Germany（德国国家旅游局开放数据知识图谱，含官方 API 与 MCP Server）</div></td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td>R1_WEAPON_UPGRADE</td><td>90分 · A级信源</td><td><span class="media-chip media-none">无配图</span></td><td><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0401" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0401-matrix"><span class="source-id">SRC-20261126-0401</span><span class="source-name">Open Data in Tourism - Open Data Destination Germany</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0401-matrix"><p class="quote">curl 跟随重定向后 HTTP 200。首页标明 Open Data Destination Germany / Open Data in Tourism，导航含 MANUAL ON AI、OPEN DATA TECHNOLOGY、DATA RETRIEVAL、FAQ；页脚指向 germany.travel 法律声明。</p><p class="kind">official_website</p><p class="url"><a href="https://open-data-germany.org/en/" rel="noopener noreferrer">https://open-data-germany.org/en/</a></p></div></span></td></tr><tr data-event-id="CASE-20261126-0508" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><td class="event-id">CASE-20261126-0508</td><td><div class="event-title">Fête des Lumières（里昂灯光节）</div></td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td>R1_WEAPON_UPGRADE</td><td>90分 · A级信源</td><td><span class="media-chip media-none">无配图</span></td><td><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0560" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0508-matrix"><span class="source-id">SRC-20261126-0560</span><span class="source-name">Fête des Lumières 官方首页</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0508-matrix"><p class="quote">curl 跟随 1 次重定向后 HTTP 200，最终 /fr。写 2026 年 12 月 5 日至 8 日，超过 25 件作品。站点元数据亦写免费活动、由 Ville de Lyon 组织。误拟 /en/page/program、/en/page/map 为 404。</p><p class="kind">official_website</p><p class="url"><a href="https://www.fetedeslumieres.lyon.fr/" rel="noopener noreferrer">https://www.fetedeslumieres.lyon.fr/</a></p></div></span></td></tr><tr data-event-id="CASE-20261126-0602" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><td class="event-id">CASE-20261126-0602</td><td><div class="event-title">数字敦煌（资源库 / 开放素材库 / 数字藏经洞分项，敦煌研究院）</div></td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td>R1_WEAPON_UPGRADE</td><td>90分 · A级信源</td><td><span class="media-chip media-none">无配图</span></td><td><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0614" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0602-matrix"><span class="source-id">SRC-20261126-0614</span><span class="source-name">数字敦煌门户</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0602-matrix"><p class="quote">curl HTTP 200。门户并列四个官方入口：资源库 Digital Resource Library、开放素材库 Open Material Library（链至 ip.e-dunhuang.com）、数字藏经洞 Digital Library Cave（链至 cave17.e-dunhuang.com）、敦煌学研究文献库 Digital Library for Dunhuang Studies（链至 dl.dha.ac.cn）。版权署敦煌研究院。须分项记录，不能写成同一个库。</p><p class="kind">official_website</p><p class="url"><a href="https://www.e-dunhuang.com/" rel="noopener noreferrer">https://www.e-dunhuang.com/</a></p></div></span></td></tr><tr data-event-id="CASE-20261126-0608" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><td class="event-id">CASE-20261126-0608</td><td><div class="event-title">Swiss Travel Pass / Swiss Travel Pass Flex（瑞士旅行通票）</div></td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td>R1_WEAPON_UPGRADE</td><td>89分 · B级信源</td><td><span class="media-chip media-none">无配图</span></td><td><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0659" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0608-matrix"><span class="source-id">SRC-20261126-0659</span><span class="source-name">Swiss Travel Pass 产品说明 | SBB</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0608-matrix"><p class="quote">curl HTTP 200。面向常住地在瑞士及列支敦士登以外的访客。Swiss Travel Pass 为连续 3、4、6、8 或 15 个旅行日不限次乘坐火车、巴士、船，含 90 多个城镇的当地公共交通，以及 Rigi、Stanserhorn、Stoos；全景列车不含座位预订及/或补价。Flex 为一个月内任选 3/4/6/8/15 日。青年未满25岁 30% 折扣（Youth）；未满16岁单独旅行 50% 折扣；6–16 岁子女随持票父母可免费获 Swiss Family Card；6 岁以下免费。山区及 RailAway 休闲项目可享 50% 折扣，Flex 仅在已激活日有效。须出示护照或官方身份证件原件。登录购买后可在 SBB Mobile 出示（不含 Flex）。本页正文未出现 museum / Museum Pass 字样。</p><p class="kind">official_website</p><p class="url"><a href="https://www.sbb.ch/en/offers/swiss-travel-pass" rel="noopener noreferrer">https://www.sbb.ch/en/offers/swiss-travel-pass</a></p></div></span></td></tr><tr data-event-id="CASE-20261126-0109" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><td class="event-id">CASE-20261126-0109</td><td><div class="event-title">ITB China 2027</div></td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td>R1_WEAPON_UPGRADE</td><td>88分 · A级信源</td><td><span class="media-chip media-none">无配图</span></td><td><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0163" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0109-matrix"><span class="source-id">SRC-20261126-0163</span><span class="source-name">ITB China – Homepage</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0109-matrix"><p class="quote">curl HTTP 200。ITB China 官方主站可访问，可用于进入 2027 年参展、买家与观众栏目。</p><p class="kind">official_website</p><p class="url"><a href="https://www.itb-china.com/" rel="noopener noreferrer">https://www.itb-china.com/</a></p></div></span></td></tr><tr data-event-id="CASE-20261126-0301" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><td class="event-id">CASE-20261126-0301</td><td><div class="event-title">澳门统计暨普查局统计网站与时间序列网页服务（旅游、会展及博彩）</div></td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td class="is-empty">未标注</td><td>R1_WEAPON_UPGRADE</td><td>88分 · A级信源</td><td><span class="media-chip media-none">无配图</span></td><td><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0301" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0301-matrix"><span class="source-id">SRC-20261126-0301</span><span class="source-name">主頁 -- 澳門統計暨普查局</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0301-matrix"><p class="quote">curl 跟随重定向后 HTTP 200（https://www.dsec.gov.mo/ 落地 /zh-MO/）。首页标明澳门特别行政区政府统计暨普查局／Direcção dos Serviços de Estatística e Censos，导航含“旅游、会展及博彩”、统计数据库、资料公布时间表、网络服务等；页脚地址为澳门宋玉生广场411-417号皇朝广场17楼，查询电邮 info@dsec.gov.mo。</p><p class="kind">official_website</p><p class="url"><a href="https://www.dsec.gov.mo/zh-MO/" rel="noopener noreferrer">https://www.dsec.gov.mo/zh-MO/</a></p></div></span></td></tr><tr class="matrix-empty" hidden><td colspan="9">无符合条件的记录</td></tr></tbody></table></section>
+<section class="record-list span-8" aria-label="事件档案"><h2 class="section-title">事件档案</h2><article class="record-card" data-event-id="CASE-20261126-0505" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><h3>Warner Bros. Studio Tour London — The Making of Harry Potter（伦敦哈利波特片场官方互动体验）</h3><p class="record-meta is-empty">未标注</p><p class="record-meta is-empty">未标注</p><p class="highlight">这是本批最直接的影视 IP 实景互动导览样板，但未找到澳门《惊天魔盗团2》官方实景导览已落地产品的一手证据，故不得把伦敦档期、票价或站点改写成澳门路线。可复用：全程预购分时、现场不售票、家庭票与陪同票、餐饮/零售套票、季节主题覆盖同一动线、授权分销名单。对路氹演艺：Deluxe/Twilight 与宴会餐桌餐饮说明“同一空间可卖出夜间加价场”。对澳门光影节帮助有限。限制：含税情况未写清；售票截止日期冲突必须随附。</p><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0538" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0505-list"><span class="source-id">SRC-20261126-0538</span><span class="source-name">Warner Bros. Studio Tour London 官方首页</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0505-list"><p class="quote">curl 无重定向 HTTP 200。导航列 2026/2027 专题档期，如 Hogwarts in the Snow 14 Nov 2026 – 17 Jan 2027 等。版权署 Warner Bros. Entertainment Inc.。</p><p class="kind">official_website</p><p class="url"><a href="https://www.wbstudiotour.co.uk/" rel="noopener noreferrer">https://www.wbstudiotour.co.uk/</a></p></div></span></article><article class="record-card" data-event-id="CASE-20261126-0501" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><h3>teamLab Planets TOKYO / teamLab Borderless TOKYO（艺术集体 teamLab 东京两座官方沉浸馆；同运营方只占一席）</h3><p class="record-meta is-empty">未标注</p><p class="record-meta is-empty">未标注</p><p class="highlight">未找到澳门《惊天魔盗团2》官方实景导览已落地产品的一手证据，故不编造该路线班期、票价或站点。可复用点在三场景：一是分时入场 + 动态定价 + Premium/Flexible 不限时优先票，可对标综合度假村沉浸馆的限流；二是茶屋、拉面、花店、纪念品等须“先入馆再消费”的二销，以及含茶套票预购；三是官方已核实 teamLab SuperNature Macao 位于路氹威尼斯人 Cotai Expo Hall F，常设，11:00–19:00，最晚入场提前 45 分钟，常规票 MOP/HKD 288.00、儿童 208.00、0–2 岁免费，茶屋加项 58.00（仅 7–8 月），票务走 Cotai Ticketing——这是已在路氹落地的对照样本，而不是要把东京两馆票价直接套用到澳门。冲突与不足必须随附：现场售票政策、3,600/3,800/3,400 起价与年历参考价、两馆重合率 30% 与一半。</p><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0501" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0501-list"><span class="source-id">SRC-20261126-0501</span><span class="source-name">teamLab 官方首页</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0501-list"><p class="quote">curl 无重定向 HTTP 200。首页可打开，版权署 teamLab。</p><p class="kind">official_website</p><p class="url"><a href="https://www.teamlab.art/" rel="noopener noreferrer">https://www.teamlab.art/</a></p></div></span></article><article class="record-card" data-event-id="CASE-20261126-0609" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><h3>OSAKA AMAZING PASS / 大阪周游卡（交通+景点一卡通）</h3><p class="record-meta is-empty">未标注</p><p class="record-meta is-empty">未标注</p><p class="highlight">这是反哺澳琴/港澳一程多站联票最接近的亚太样本：交通无限次 + 景点各一次 + 机场来城加价版 + 按自然日（或28小时）计时 + 二维码在闸机和门券两端核销。可对标设计“澳门半岛/路氹/横琴”分区或“口岸来城加价版”，但必须沿用官方已核实的规则去设计，不能照搬日元价格，也不能编造尚未公布的澳门站点或班期。儿童票与窗口销售政策要预先写清，避免像本例出现“不售儿童票”和“仅在线/又有窗口”的对外冲突。结算比例未公开，不编造。</p><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0662" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0609-list"><span class="source-id">SRC-20261126-0662</span><span class="source-name">大阪周遊パス官方首页 | スルッとKANSAI</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0609-list"><p class="quote">curl HTTP 200。标题写観光スポット約40カ所で入場が可能、電車・バスに乗り放題。可见标准版票价 ￥3,500 / ￥5,000，并预告关西空港版28小时券自10月1日起发售。版权署 SURUTTO KANSAI，购票走 スルッとQRtto。</p><p class="kind">official_website</p><p class="url"><a href="https://osaka-amazing-pass.com/" rel="noopener noreferrer">https://osaka-amazing-pass.com/</a></p></div></span></article><article class="record-card" data-event-id="CASE-20261126-0607" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><h3>Paris Museum Pass（巴黎博物馆通票）</h3><p class="record-meta is-empty">未标注</p><p class="record-meta is-empty">未标注</p><p class="highlight">可反哺澳门历史城区世界遗产数字化导览配套、以及澳琴/港澳一程多站中“多馆联票”一层的产品设计：用2/4/6日（或按小时连续）替代无限制年票，每站一次防止转借，临时特展另计，并写清免费人群以免错卖。官方公示价与渠道加价必须分开披露。分成比例未公开，不能编造与澳门场馆的结算。这不是交通通票，跨城段须另设计。</p><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0654" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0607-list"><span class="source-id">SRC-20261126-0654</span><span class="source-name">PARIS MUSEUM PASS 官网首页（法文）</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0607-list"><p class="quote">本机 curl HTTP 403，Cloudflare。关键价目与规则以英文首页、/pass 与销售条件页的 WebFetch 正文为准。</p><p class="kind">official_website</p><p class="url"><a href="https://www.parismuseumpass.fr/" rel="noopener noreferrer">https://www.parismuseumpass.fr/</a></p></div></span></article><article class="record-card" data-event-id="CASE-20261126-0401" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><h3>DZT Knowledge Graph / Open Data Germany（德国国家旅游局开放数据知识图谱，含官方 API 与 MCP Server）</h3><p class="record-meta is-empty">未标注</p><p class="record-meta is-empty">未标注</p><p class="highlight">不宜把德国 POI 直接当作澳门景点库，但可把其 Schema.org 属性、按对象标注的 CC 许可，以及“同一图谱同时提供 API 与 MCP”的做法，作为目的地数据标准与 MCP 服务建设的对标，而不是编造已有 GDCM 字段或未上线的本地 MCP。若未来为澳门世遗研学或跨区域文化研学路线建设只读知识服务，应先完成等价的对象模型和许可字段，再考虑代理接入。限制：必须免费登记并取得密钥；本轮未能读取实例；商业利用须逐条核对 schema:license，NC 或 unknown 不可当作开放数据；凭证不得公开进代码库。</p><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0401" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0401-list"><span class="source-id">SRC-20261126-0401</span><span class="source-name">Open Data in Tourism - Open Data Destination Germany</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0401-list"><p class="quote">curl 跟随重定向后 HTTP 200。首页标明 Open Data Destination Germany / Open Data in Tourism，导航含 MANUAL ON AI、OPEN DATA TECHNOLOGY、DATA RETRIEVAL、FAQ；页脚指向 germany.travel 法律声明。</p><p class="kind">official_website</p><p class="url"><a href="https://open-data-germany.org/en/" rel="noopener noreferrer">https://open-data-germany.org/en/</a></p></div></span></article><article class="record-card" data-event-id="CASE-20261126-0508" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><h3>Fête des Lumières（里昂灯光节）</h3><p class="record-meta is-empty">未标注</p><p class="record-meta is-empty">未标注</p><p class="highlight">未编造澳门光影节赞助额或《惊天魔盗团2》路线。对澳门光影节：可复用“主干免费 + 作品级冠名赞助 + 税政/企业捐赠机制说明 + 官方地图与信息点 + 临时餐饮特许”，用商业赞助而不是门票来变现。对路氹演艺：度假村可认领一件作品或做边界内的收费加层，但节日本体仍可保持免费。对影视 IP 导览帮助间接。限制：已签约赞助名单与金额未公开；2027 年日期未见。</p><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0560" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0508-list"><span class="source-id">SRC-20261126-0560</span><span class="source-name">Fête des Lumières 官方首页</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0508-list"><p class="quote">curl 跟随 1 次重定向后 HTTP 200，最终 /fr。写 2026 年 12 月 5 日至 8 日，超过 25 件作品。站点元数据亦写免费活动、由 Ville de Lyon 组织。误拟 /en/page/program、/en/page/map 为 404。</p><p class="kind">official_website</p><p class="url"><a href="https://www.fetedeslumieres.lyon.fr/" rel="noopener noreferrer">https://www.fetedeslumieres.lyon.fr/</a></p></div></span></article><article class="record-card" data-event-id="CASE-20261126-0602" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><h3>数字敦煌（资源库 / 开放素材库 / 数字藏经洞分项，敦煌研究院）</h3><p class="record-meta is-empty">未标注</p><p class="record-meta is-empty">未标注</p><p class="highlight">这是反哺澳门历史城区世界遗产数字化导览与本地文创/老字号IP授权升级的首选分级样板：公众免费看加工后的浏览件；学术公益走成本或无偿授权；商用一事一议、禁止转授、整段遗产原数据原则上不出域。可把“资源库（看）/素材库（申请）/文献或建筑专题（分站）”拆开，而不是做一个含糊的“数字孪生总库”。授权价目未公开，不能编造澳门可用的单价或分成；亦不可把敦煌高清原图直接当作可自由商用素材。</p><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0614" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0602-list"><span class="source-id">SRC-20261126-0614</span><span class="source-name">数字敦煌门户</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0602-list"><p class="quote">curl HTTP 200。门户并列四个官方入口：资源库 Digital Resource Library、开放素材库 Open Material Library（链至 ip.e-dunhuang.com）、数字藏经洞 Digital Library Cave（链至 cave17.e-dunhuang.com）、敦煌学研究文献库 Digital Library for Dunhuang Studies（链至 dl.dha.ac.cn）。版权署敦煌研究院。须分项记录，不能写成同一个库。</p><p class="kind">official_website</p><p class="url"><a href="https://www.e-dunhuang.com/" rel="noopener noreferrer">https://www.e-dunhuang.com/</a></p></div></span></article><article class="record-card" data-event-id="CASE-20261126-0608" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><h3>Swiss Travel Pass / Swiss Travel Pass Flex（瑞士旅行通票）</h3><p class="record-meta is-empty">未标注</p><p class="record-meta is-empty">未标注</p><p class="highlight">可反哺澳琴/港澳一程多站联票设计的，是“交通主干 + 博物馆/景点免费层 + 连续日或弹性日 + 青年/家庭票”的打包方式，而不是把瑞郎价直接套到澳门或横琴。博物馆权益与交通价表分属不同官方页，设计澳门产品时也应把交通核销与场馆核销分项写清，避免只在宣传中承诺“含博物馆”却未在售票页载明。分成未公开，不编造。</p><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0659" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0608-list"><span class="source-id">SRC-20261126-0659</span><span class="source-name">Swiss Travel Pass 产品说明 | SBB</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0608-list"><p class="quote">curl HTTP 200。面向常住地在瑞士及列支敦士登以外的访客。Swiss Travel Pass 为连续 3、4、6、8 或 15 个旅行日不限次乘坐火车、巴士、船，含 90 多个城镇的当地公共交通，以及 Rigi、Stanserhorn、Stoos；全景列车不含座位预订及/或补价。Flex 为一个月内任选 3/4/6/8/15 日。青年未满25岁 30% 折扣（Youth）；未满16岁单独旅行 50% 折扣；6–16 岁子女随持票父母可免费获 Swiss Family Card；6 岁以下免费。山区及 RailAway 休闲项目可享 50% 折扣，Flex 仅在已激活日有效。须出示护照或官方身份证件原件。登录购买后可在 SBB Mobile 出示（不含 Flex）。本页正文未出现 museum / Museum Pass 字样。</p><p class="kind">official_website</p><p class="url"><a href="https://www.sbb.ch/en/offers/swiss-travel-pass" rel="noopener noreferrer">https://www.sbb.ch/en/offers/swiss-travel-pass</a></p></div></span></article><article class="record-card" data-event-id="CASE-20261126-0109" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><h3>ITB China 2027</h3><p class="record-meta is-empty">未标注</p><p class="record-meta is-empty">未标注</p><p class="highlight">对澳门及大湾区，ITB China 2027 是本窗口内最重要的中国入境与跨境招商会之一：可组织澳门目的地、酒店、会奖和演艺产品参展或派买家考察，用官方 Account 提前完成资料与约见，而不是只在 5 月下旬到场。会展数据服务应先以已打开的官方账户与 App 商店信息设计对接，待虚拟平台证书与 2027 应用更新可核验后再承诺在线撮合能力。广州联系点（TravelDaily）也可作为华南招商协作线索，但角色以联系页原文为准，不扩展解释。</p><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0163" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0109-list"><span class="source-id">SRC-20261126-0163</span><span class="source-name">ITB China – Homepage</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0109-list"><p class="quote">curl HTTP 200。ITB China 官方主站可访问，可用于进入 2027 年参展、买家与观众栏目。</p><p class="kind">official_website</p><p class="url"><a href="https://www.itb-china.com/" rel="noopener noreferrer">https://www.itb-china.com/</a></p></div></span></article><article class="record-card" data-event-id="CASE-20261126-0301" data-season="未标注" data-district="未标注" data-category="R1_WEAPON_UPGRADE" data-media="无配图" tabindex="0"><h3>澳门统计暨普查局统计网站与时间序列网页服务（旅游、会展及博彩）</h3><p class="record-meta is-empty">未标注</p><p class="record-meta is-empty">未标注</p><p class="highlight">可将 DSEC 关键指标与细分序列作为澳门文旅会展招商和客源结构的零幻觉基准：用月度入境旅客、个人游内地旅客、大湾区入境旅客（接口清单中有对应系列及 2017–2026 年可用期）回答“客从哪里来、规模多少”；用季度会展活动、会议、展览及会期回答“会展供给与参与规模”；用酒店入住率辅助住宿与接待能力判断；用人均消费辅助研学团预算的官方消费参照。限制：时间表页本轮无排期，存在发布滞后须以参考期核对（例如本轮核验日已是 11 月末，酒店入住率最新为 9 月、会展为第三季）；odweb 不能当公开接口；嵌入式网络服务页仍提示需联络；许可边界未在已打开页面完整展开。</p><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><span class="source-badge-wrap"><button type="button" class="source-badge evidence-url" data-source-id="SRC-20261126-0301" aria-expanded="false" aria-controls="source-pop-CASE-20261126-0301-list"><span class="source-id">SRC-20261126-0301</span><span class="source-name">主頁 -- 澳門統計暨普查局</span></button><div class="source-popover" hidden id="source-pop-CASE-20261126-0301-list"><p class="quote">curl 跟随重定向后 HTTP 200（https://www.dsec.gov.mo/ 落地 /zh-MO/）。首页标明澳门特别行政区政府统计暨普查局／Direcção dos Serviços de Estatística e Censos，导航含“旅游、会展及博彩”、统计数据库、资料公布时间表、网络服务等；页脚地址为澳门宋玉生广场411-417号皇朝广场17楼，查询电邮 info@dsec.gov.mo。</p><p class="kind">official_website</p><p class="url"><a href="https://www.dsec.gov.mo/zh-MO/" rel="noopener noreferrer">https://www.dsec.gov.mo/zh-MO/</a></p></div></span></article></section>
+<aside class="source-ledger span-4" aria-label="信源台账"><h2 class="section-title">信源台账</h2><ul class="ledger-list"><li class="ledger-item" data-source-id="SRC-20261126-0163"><div class="source-id">SRC-20261126-0163</div><div class="source-name">ITB China – Homepage</div><p class="kind">official_website</p><p class="url"><a href="https://www.itb-china.com/" rel="noopener noreferrer">https://www.itb-china.com/</a></p><p class="cite-count">被 1 条可见事件引用</p></li><li class="ledger-item" data-source-id="SRC-20261126-0301"><div class="source-id">SRC-20261126-0301</div><div class="source-name">主頁 -- 澳門統計暨普查局</div><p class="kind">official_website</p><p class="url"><a href="https://www.dsec.gov.mo/zh-MO/" rel="noopener noreferrer">https://www.dsec.gov.mo/zh-MO/</a></p><p class="cite-count">被 1 条可见事件引用</p></li><li class="ledger-item" data-source-id="SRC-20261126-0401"><div class="source-id">SRC-20261126-0401</div><div class="source-name">Open Data in Tourism - Open Data Destination Germany</div><p class="kind">official_website</p><p class="url"><a href="https://open-data-germany.org/en/" rel="noopener noreferrer">https://open-data-germany.org/en/</a></p><p class="cite-count">被 1 条可见事件引用</p></li><li class="ledger-item" data-source-id="SRC-20261126-0501"><div class="source-id">SRC-20261126-0501</div><div class="source-name">teamLab 官方首页</div><p class="kind">official_website</p><p class="url"><a href="https://www.teamlab.art/" rel="noopener noreferrer">https://www.teamlab.art/</a></p><p class="cite-count">被 1 条可见事件引用</p></li><li class="ledger-item" data-source-id="SRC-20261126-0538"><div class="source-id">SRC-20261126-0538</div><div class="source-name">Warner Bros. Studio Tour London 官方首页</div><p class="kind">official_website</p><p class="url"><a href="https://www.wbstudiotour.co.uk/" rel="noopener noreferrer">https://www.wbstudiotour.co.uk/</a></p><p class="cite-count">被 1 条可见事件引用</p></li><li class="ledger-item" data-source-id="SRC-20261126-0560"><div class="source-id">SRC-20261126-0560</div><div class="source-name">Fête des Lumières 官方首页</div><p class="kind">official_website</p><p class="url"><a href="https://www.fetedeslumieres.lyon.fr/" rel="noopener noreferrer">https://www.fetedeslumieres.lyon.fr/</a></p><p class="cite-count">被 1 条可见事件引用</p></li><li class="ledger-item" data-source-id="SRC-20261126-0614"><div class="source-id">SRC-20261126-0614</div><div class="source-name">数字敦煌门户</div><p class="kind">official_website</p><p class="url"><a href="https://www.e-dunhuang.com/" rel="noopener noreferrer">https://www.e-dunhuang.com/</a></p><p class="cite-count">被 1 条可见事件引用</p></li><li class="ledger-item" data-source-id="SRC-20261126-0654"><div class="source-id">SRC-20261126-0654</div><div class="source-name">PARIS MUSEUM PASS 官网首页（法文）</div><p class="kind">official_website</p><p class="url"><a href="https://www.parismuseumpass.fr/" rel="noopener noreferrer">https://www.parismuseumpass.fr/</a></p><p class="cite-count">被 1 条可见事件引用</p></li><li class="ledger-item" data-source-id="SRC-20261126-0659"><div class="source-id">SRC-20261126-0659</div><div class="source-name">Swiss Travel Pass 产品说明 | SBB</div><p class="kind">official_website</p><p class="url"><a href="https://www.sbb.ch/en/offers/swiss-travel-pass" rel="noopener noreferrer">https://www.sbb.ch/en/offers/swiss-travel-pass</a></p><p class="cite-count">被 1 条可见事件引用</p></li><li class="ledger-item" data-source-id="SRC-20261126-0662"><div class="source-id">SRC-20261126-0662</div><div class="source-name">大阪周遊パス官方首页 | スルッとKANSAI</div><p class="kind">official_website</p><p class="url"><a href="https://osaka-amazing-pass.com/" rel="noopener noreferrer">https://osaka-amazing-pass.com/</a></p><p class="cite-count">被 1 条可见事件引用</p></li></ul></aside>
+<footer class="colophon span-12"><p class="footnote">出版物编号 AASDS-001-GIIE-INTEL。皮肤 intelligence_dossier_grid · 单文件离线档案。</p></footer>
+</div>
+<div id="detail-templates" hidden><div data-detail-for="CASE-20261126-0505"><h2>Warner Bros. Studio Tour London — The Making of Harry Potter（伦敦哈利波特片场官方互动体验）</h2><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><table class="detail-table"><tr><th>编号</th><td>CASE-20261126-0505</td></tr><tr><th>盛事</th><td>Warner Bros. Studio Tour London — The Making of Harry Potter（伦敦哈利波特片场官方互动体验）</td></tr><tr><th>季节 / 篇章</th><td class="is-empty">未标注</td></tr><tr><th>时段</th><td class="is-empty">未标注</td></tr><tr><th>空间</th><td class="is-empty">未标注</td></tr><tr><th>类型</th><td>R1_WEAPON_UPGRADE</td></tr><tr><th>入场</th><td>94分 · A级信源</td></tr><tr><th>亮点</th><td>这是本批最直接的影视 IP 实景互动导览样板，但未找到澳门《惊天魔盗团2》官方实景导览已落地产品的一手证据，故不得把伦敦档期、票价或站点改写成澳门路线。可复用：全程预购分时、现场不售票、家庭票与陪同票、餐饮/零售套票、季节主题覆盖同一动线、授权分销名单。对路氹演艺：Deluxe/Twilight 与宴会餐桌餐饮说明“同一空间可卖出夜间加价场”。对澳门光影节帮助有限。限制：含税情况未写清；售票截止日期冲突必须随附。</td></tr><tr><th>媒体</th><td><span class="media-chip media-none">无配图</span></td></tr><tr><th>信源</th><td><div class="source-id">SRC-20261126-0538</div><div class="source-name">Warner Bros. Studio Tour London 官方首页</div><p class="quote">curl 无重定向 HTTP 200。导航列 2026/2027 专题档期，如 Hogwarts in the Snow 14 Nov 2026 – 17 Jan 2027 等。版权署 Warner Bros. Entertainment Inc.。</p><p class="kind">official_website</p><p class="url"><a href="https://www.wbstudiotour.co.uk/" rel="noopener noreferrer">https://www.wbstudiotour.co.uk/</a></p></td></tr></table></div><div data-detail-for="CASE-20261126-0501"><h2>teamLab Planets TOKYO / teamLab Borderless TOKYO（艺术集体 teamLab 东京两座官方沉浸馆；同运营方只占一席）</h2><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><table class="detail-table"><tr><th>编号</th><td>CASE-20261126-0501</td></tr><tr><th>盛事</th><td>teamLab Planets TOKYO / teamLab Borderless TOKYO（艺术集体 teamLab 东京两座官方沉浸馆；同运营方只占一席）</td></tr><tr><th>季节 / 篇章</th><td class="is-empty">未标注</td></tr><tr><th>时段</th><td class="is-empty">未标注</td></tr><tr><th>空间</th><td class="is-empty">未标注</td></tr><tr><th>类型</th><td>R1_WEAPON_UPGRADE</td></tr><tr><th>入场</th><td>92分 · A级信源</td></tr><tr><th>亮点</th><td>未找到澳门《惊天魔盗团2》官方实景导览已落地产品的一手证据，故不编造该路线班期、票价或站点。可复用点在三场景：一是分时入场 + 动态定价 + Premium/Flexible 不限时优先票，可对标综合度假村沉浸馆的限流；二是茶屋、拉面、花店、纪念品等须“先入馆再消费”的二销，以及含茶套票预购；三是官方已核实 teamLab SuperNature Macao 位于路氹威尼斯人 Cotai Expo Hall F，常设，11:00–19:00，最晚入场提前 45 分钟，常规票 MOP/HKD 288.00、儿童 208.00、0–2 岁免费，茶屋加项 58.00（仅 7–8 月），票务走 Cotai Ticketing——这是已在路氹落地的对照样本，而不是要把东京两馆票价直接套用到澳门。冲突与不足必须随附：现场售票政策、3,600/3,800/3,400 起价与年历参考价、两馆重合率 30% 与一半。</td></tr><tr><th>媒体</th><td><span class="media-chip media-none">无配图</span></td></tr><tr><th>信源</th><td><div class="source-id">SRC-20261126-0501</div><div class="source-name">teamLab 官方首页</div><p class="quote">curl 无重定向 HTTP 200。首页可打开，版权署 teamLab。</p><p class="kind">official_website</p><p class="url"><a href="https://www.teamlab.art/" rel="noopener noreferrer">https://www.teamlab.art/</a></p></td></tr></table></div><div data-detail-for="CASE-20261126-0609"><h2>OSAKA AMAZING PASS / 大阪周游卡（交通+景点一卡通）</h2><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><table class="detail-table"><tr><th>编号</th><td>CASE-20261126-0609</td></tr><tr><th>盛事</th><td>OSAKA AMAZING PASS / 大阪周游卡（交通+景点一卡通）</td></tr><tr><th>季节 / 篇章</th><td class="is-empty">未标注</td></tr><tr><th>时段</th><td class="is-empty">未标注</td></tr><tr><th>空间</th><td class="is-empty">未标注</td></tr><tr><th>类型</th><td>R1_WEAPON_UPGRADE</td></tr><tr><th>入场</th><td>92分 · A级信源</td></tr><tr><th>亮点</th><td>这是反哺澳琴/港澳一程多站联票最接近的亚太样本：交通无限次 + 景点各一次 + 机场来城加价版 + 按自然日（或28小时）计时 + 二维码在闸机和门券两端核销。可对标设计“澳门半岛/路氹/横琴”分区或“口岸来城加价版”，但必须沿用官方已核实的规则去设计，不能照搬日元价格，也不能编造尚未公布的澳门站点或班期。儿童票与窗口销售政策要预先写清，避免像本例出现“不售儿童票”和“仅在线/又有窗口”的对外冲突。结算比例未公开，不编造。</td></tr><tr><th>媒体</th><td><span class="media-chip media-none">无配图</span></td></tr><tr><th>信源</th><td><div class="source-id">SRC-20261126-0662</div><div class="source-name">大阪周遊パス官方首页 | スルッとKANSAI</div><p class="quote">curl HTTP 200。标题写観光スポット約40カ所で入場が可能、電車・バスに乗り放題。可见标准版票价 ￥3,500 / ￥5,000，并预告关西空港版28小时券自10月1日起发售。版权署 SURUTTO KANSAI，购票走 スルッとQRtto。</p><p class="kind">official_website</p><p class="url"><a href="https://osaka-amazing-pass.com/" rel="noopener noreferrer">https://osaka-amazing-pass.com/</a></p></td></tr></table></div><div data-detail-for="CASE-20261126-0607"><h2>Paris Museum Pass（巴黎博物馆通票）</h2><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><table class="detail-table"><tr><th>编号</th><td>CASE-20261126-0607</td></tr><tr><th>盛事</th><td>Paris Museum Pass（巴黎博物馆通票）</td></tr><tr><th>季节 / 篇章</th><td class="is-empty">未标注</td></tr><tr><th>时段</th><td class="is-empty">未标注</td></tr><tr><th>空间</th><td class="is-empty">未标注</td></tr><tr><th>类型</th><td>R1_WEAPON_UPGRADE</td></tr><tr><th>入场</th><td>91分 · A级信源</td></tr><tr><th>亮点</th><td>可反哺澳门历史城区世界遗产数字化导览配套、以及澳琴/港澳一程多站中“多馆联票”一层的产品设计：用2/4/6日（或按小时连续）替代无限制年票，每站一次防止转借，临时特展另计，并写清免费人群以免错卖。官方公示价与渠道加价必须分开披露。分成比例未公开，不能编造与澳门场馆的结算。这不是交通通票，跨城段须另设计。</td></tr><tr><th>媒体</th><td><span class="media-chip media-none">无配图</span></td></tr><tr><th>信源</th><td><div class="source-id">SRC-20261126-0654</div><div class="source-name">PARIS MUSEUM PASS 官网首页（法文）</div><p class="quote">本机 curl HTTP 403，Cloudflare。关键价目与规则以英文首页、/pass 与销售条件页的 WebFetch 正文为准。</p><p class="kind">official_website</p><p class="url"><a href="https://www.parismuseumpass.fr/" rel="noopener noreferrer">https://www.parismuseumpass.fr/</a></p></td></tr></table></div><div data-detail-for="CASE-20261126-0401"><h2>DZT Knowledge Graph / Open Data Germany（德国国家旅游局开放数据知识图谱，含官方 API 与 MCP Server）</h2><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><table class="detail-table"><tr><th>编号</th><td>CASE-20261126-0401</td></tr><tr><th>盛事</th><td>DZT Knowledge Graph / Open Data Germany（德国国家旅游局开放数据知识图谱，含官方 API 与 MCP Server）</td></tr><tr><th>季节 / 篇章</th><td class="is-empty">未标注</td></tr><tr><th>时段</th><td class="is-empty">未标注</td></tr><tr><th>空间</th><td class="is-empty">未标注</td></tr><tr><th>类型</th><td>R1_WEAPON_UPGRADE</td></tr><tr><th>入场</th><td>90分 · A级信源</td></tr><tr><th>亮点</th><td>不宜把德国 POI 直接当作澳门景点库，但可把其 Schema.org 属性、按对象标注的 CC 许可，以及“同一图谱同时提供 API 与 MCP”的做法，作为目的地数据标准与 MCP 服务建设的对标，而不是编造已有 GDCM 字段或未上线的本地 MCP。若未来为澳门世遗研学或跨区域文化研学路线建设只读知识服务，应先完成等价的对象模型和许可字段，再考虑代理接入。限制：必须免费登记并取得密钥；本轮未能读取实例；商业利用须逐条核对 schema:license，NC 或 unknown 不可当作开放数据；凭证不得公开进代码库。</td></tr><tr><th>媒体</th><td><span class="media-chip media-none">无配图</span></td></tr><tr><th>信源</th><td><div class="source-id">SRC-20261126-0401</div><div class="source-name">Open Data in Tourism - Open Data Destination Germany</div><p class="quote">curl 跟随重定向后 HTTP 200。首页标明 Open Data Destination Germany / Open Data in Tourism，导航含 MANUAL ON AI、OPEN DATA TECHNOLOGY、DATA RETRIEVAL、FAQ；页脚指向 germany.travel 法律声明。</p><p class="kind">official_website</p><p class="url"><a href="https://open-data-germany.org/en/" rel="noopener noreferrer">https://open-data-germany.org/en/</a></p></td></tr></table></div><div data-detail-for="CASE-20261126-0508"><h2>Fête des Lumières（里昂灯光节）</h2><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><table class="detail-table"><tr><th>编号</th><td>CASE-20261126-0508</td></tr><tr><th>盛事</th><td>Fête des Lumières（里昂灯光节）</td></tr><tr><th>季节 / 篇章</th><td class="is-empty">未标注</td></tr><tr><th>时段</th><td class="is-empty">未标注</td></tr><tr><th>空间</th><td class="is-empty">未标注</td></tr><tr><th>类型</th><td>R1_WEAPON_UPGRADE</td></tr><tr><th>入场</th><td>90分 · A级信源</td></tr><tr><th>亮点</th><td>未编造澳门光影节赞助额或《惊天魔盗团2》路线。对澳门光影节：可复用“主干免费 + 作品级冠名赞助 + 税政/企业捐赠机制说明 + 官方地图与信息点 + 临时餐饮特许”，用商业赞助而不是门票来变现。对路氹演艺：度假村可认领一件作品或做边界内的收费加层，但节日本体仍可保持免费。对影视 IP 导览帮助间接。限制：已签约赞助名单与金额未公开；2027 年日期未见。</td></tr><tr><th>媒体</th><td><span class="media-chip media-none">无配图</span></td></tr><tr><th>信源</th><td><div class="source-id">SRC-20261126-0560</div><div class="source-name">Fête des Lumières 官方首页</div><p class="quote">curl 跟随 1 次重定向后 HTTP 200，最终 /fr。写 2026 年 12 月 5 日至 8 日，超过 25 件作品。站点元数据亦写免费活动、由 Ville de Lyon 组织。误拟 /en/page/program、/en/page/map 为 404。</p><p class="kind">official_website</p><p class="url"><a href="https://www.fetedeslumieres.lyon.fr/" rel="noopener noreferrer">https://www.fetedeslumieres.lyon.fr/</a></p></td></tr></table></div><div data-detail-for="CASE-20261126-0602"><h2>数字敦煌（资源库 / 开放素材库 / 数字藏经洞分项，敦煌研究院）</h2><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><table class="detail-table"><tr><th>编号</th><td>CASE-20261126-0602</td></tr><tr><th>盛事</th><td>数字敦煌（资源库 / 开放素材库 / 数字藏经洞分项，敦煌研究院）</td></tr><tr><th>季节 / 篇章</th><td class="is-empty">未标注</td></tr><tr><th>时段</th><td class="is-empty">未标注</td></tr><tr><th>空间</th><td class="is-empty">未标注</td></tr><tr><th>类型</th><td>R1_WEAPON_UPGRADE</td></tr><tr><th>入场</th><td>90分 · A级信源</td></tr><tr><th>亮点</th><td>这是反哺澳门历史城区世界遗产数字化导览与本地文创/老字号IP授权升级的首选分级样板：公众免费看加工后的浏览件；学术公益走成本或无偿授权；商用一事一议、禁止转授、整段遗产原数据原则上不出域。可把“资源库（看）/素材库（申请）/文献或建筑专题（分站）”拆开，而不是做一个含糊的“数字孪生总库”。授权价目未公开，不能编造澳门可用的单价或分成；亦不可把敦煌高清原图直接当作可自由商用素材。</td></tr><tr><th>媒体</th><td><span class="media-chip media-none">无配图</span></td></tr><tr><th>信源</th><td><div class="source-id">SRC-20261126-0614</div><div class="source-name">数字敦煌门户</div><p class="quote">curl HTTP 200。门户并列四个官方入口：资源库 Digital Resource Library、开放素材库 Open Material Library（链至 ip.e-dunhuang.com）、数字藏经洞 Digital Library Cave（链至 cave17.e-dunhuang.com）、敦煌学研究文献库 Digital Library for Dunhuang Studies（链至 dl.dha.ac.cn）。版权署敦煌研究院。须分项记录，不能写成同一个库。</p><p class="kind">official_website</p><p class="url"><a href="https://www.e-dunhuang.com/" rel="noopener noreferrer">https://www.e-dunhuang.com/</a></p></td></tr></table></div><div data-detail-for="CASE-20261126-0608"><h2>Swiss Travel Pass / Swiss Travel Pass Flex（瑞士旅行通票）</h2><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><table class="detail-table"><tr><th>编号</th><td>CASE-20261126-0608</td></tr><tr><th>盛事</th><td>Swiss Travel Pass / Swiss Travel Pass Flex（瑞士旅行通票）</td></tr><tr><th>季节 / 篇章</th><td class="is-empty">未标注</td></tr><tr><th>时段</th><td class="is-empty">未标注</td></tr><tr><th>空间</th><td class="is-empty">未标注</td></tr><tr><th>类型</th><td>R1_WEAPON_UPGRADE</td></tr><tr><th>入场</th><td>89分 · B级信源</td></tr><tr><th>亮点</th><td>可反哺澳琴/港澳一程多站联票设计的，是“交通主干 + 博物馆/景点免费层 + 连续日或弹性日 + 青年/家庭票”的打包方式，而不是把瑞郎价直接套到澳门或横琴。博物馆权益与交通价表分属不同官方页，设计澳门产品时也应把交通核销与场馆核销分项写清，避免只在宣传中承诺“含博物馆”却未在售票页载明。分成未公开，不编造。</td></tr><tr><th>媒体</th><td><span class="media-chip media-none">无配图</span></td></tr><tr><th>信源</th><td><div class="source-id">SRC-20261126-0659</div><div class="source-name">Swiss Travel Pass 产品说明 | SBB</div><p class="quote">curl HTTP 200。面向常住地在瑞士及列支敦士登以外的访客。Swiss Travel Pass 为连续 3、4、6、8 或 15 个旅行日不限次乘坐火车、巴士、船，含 90 多个城镇的当地公共交通，以及 Rigi、Stanserhorn、Stoos；全景列车不含座位预订及/或补价。Flex 为一个月内任选 3/4/6/8/15 日。青年未满25岁 30% 折扣（Youth）；未满16岁单独旅行 50% 折扣；6–16 岁子女随持票父母可免费获 Swiss Family Card；6 岁以下免费。山区及 RailAway 休闲项目可享 50% 折扣，Flex 仅在已激活日有效。须出示护照或官方身份证件原件。登录购买后可在 SBB Mobile 出示（不含 Flex）。本页正文未出现 museum / Museum Pass 字样。</p><p class="kind">official_website</p><p class="url"><a href="https://www.sbb.ch/en/offers/swiss-travel-pass" rel="noopener noreferrer">https://www.sbb.ch/en/offers/swiss-travel-pass</a></p></td></tr></table></div><div data-detail-for="CASE-20261126-0109"><h2>ITB China 2027</h2><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><table class="detail-table"><tr><th>编号</th><td>CASE-20261126-0109</td></tr><tr><th>盛事</th><td>ITB China 2027</td></tr><tr><th>季节 / 篇章</th><td class="is-empty">未标注</td></tr><tr><th>时段</th><td class="is-empty">未标注</td></tr><tr><th>空间</th><td class="is-empty">未标注</td></tr><tr><th>类型</th><td>R1_WEAPON_UPGRADE</td></tr><tr><th>入场</th><td>88分 · A级信源</td></tr><tr><th>亮点</th><td>对澳门及大湾区，ITB China 2027 是本窗口内最重要的中国入境与跨境招商会之一：可组织澳门目的地、酒店、会奖和演艺产品参展或派买家考察，用官方 Account 提前完成资料与约见，而不是只在 5 月下旬到场。会展数据服务应先以已打开的官方账户与 App 商店信息设计对接，待虚拟平台证书与 2027 应用更新可核验后再承诺在线撮合能力。广州联系点（TravelDaily）也可作为华南招商协作线索，但角色以联系页原文为准，不扩展解释。</td></tr><tr><th>媒体</th><td><span class="media-chip media-none">无配图</span></td></tr><tr><th>信源</th><td><div class="source-id">SRC-20261126-0163</div><div class="source-name">ITB China – Homepage</div><p class="quote">curl HTTP 200。ITB China 官方主站可访问，可用于进入 2027 年参展、买家与观众栏目。</p><p class="kind">official_website</p><p class="url"><a href="https://www.itb-china.com/" rel="noopener noreferrer">https://www.itb-china.com/</a></p></td></tr></table></div><div data-detail-for="CASE-20261126-0301"><h2>澳门统计暨普查局统计网站与时间序列网页服务（旅游、会展及博彩）</h2><figure class="media-frame media-none"><div class="media-placeholder" role="img" aria-label="暂无配图"></div></figure><table class="detail-table"><tr><th>编号</th><td>CASE-20261126-0301</td></tr><tr><th>盛事</th><td>澳门统计暨普查局统计网站与时间序列网页服务（旅游、会展及博彩）</td></tr><tr><th>季节 / 篇章</th><td class="is-empty">未标注</td></tr><tr><th>时段</th><td class="is-empty">未标注</td></tr><tr><th>空间</th><td class="is-empty">未标注</td></tr><tr><th>类型</th><td>R1_WEAPON_UPGRADE</td></tr><tr><th>入场</th><td>88分 · A级信源</td></tr><tr><th>亮点</th><td>可将 DSEC 关键指标与细分序列作为澳门文旅会展招商和客源结构的零幻觉基准：用月度入境旅客、个人游内地旅客、大湾区入境旅客（接口清单中有对应系列及 2017–2026 年可用期）回答“客从哪里来、规模多少”；用季度会展活动、会议、展览及会期回答“会展供给与参与规模”；用酒店入住率辅助住宿与接待能力判断；用人均消费辅助研学团预算的官方消费参照。限制：时间表页本轮无排期，存在发布滞后须以参考期核对（例如本轮核验日已是 11 月末，酒店入住率最新为 9 月、会展为第三季）；odweb 不能当公开接口；嵌入式网络服务页仍提示需联络；许可边界未在已打开页面完整展开。</td></tr><tr><th>媒体</th><td><span class="media-chip media-none">无配图</span></td></tr><tr><th>信源</th><td><div class="source-id">SRC-20261126-0301</div><div class="source-name">主頁 -- 澳門統計暨普查局</div><p class="quote">curl 跟随重定向后 HTTP 200（https://www.dsec.gov.mo/ 落地 /zh-MO/）。首页标明澳门特别行政区政府统计暨普查局／Direcção dos Serviços de Estatística e Censos，导航含“旅游、会展及博彩”、统计数据库、资料公布时间表、网络服务等；页脚地址为澳门宋玉生广场411-417号皇朝广场17楼，查询电邮 info@dsec.gov.mo。</p><p class="kind">official_website</p><p class="url"><a href="https://www.dsec.gov.mo/zh-MO/" rel="noopener noreferrer">https://www.dsec.gov.mo/zh-MO/</a></p></td></tr></table></div></div>
+<dialog class="record-detail" id="record-detail" aria-labelledby="detail-title"><div class="dialog-chrome"><button type="button" class="dialog-prev"><svg class="icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M8 2L4 6l4 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>上一条</button><button type="button" class="dialog-next">下一条<svg class="icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><button type="button" class="dialog-close">关闭<svg class="icon" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 2l8 8M10 2L2 10" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div><div class="dialog-body"></div></dialog>
+<script type="application/json" id="aasds-data">{
+  "publication_meta": {
+    "publication_id": "AASDS-001-GIIE-INTEL",
+    "title": "AASDS-001 GIIE intelligence publication",
+    "brand_code": "AASDS-001",
+    "edition": "GIIE V2.0",
+    "cover_image": "",
+    "subtitle": ""
+  },
+  "sources": [
+    {
+      "source_id": "SRC-20261126-0163",
+      "name": "ITB China – Homepage",
+      "url": "https://www.itb-china.com/",
+      "quote": "curl HTTP 200。ITB China 官方主站可访问，可用于进入 2027 年参展、买家与观众栏目。",
+      "kind": "official_website",
+      "locator": ""
+    },
+    {
+      "source_id": "SRC-20261126-0301",
+      "name": "主頁 -- 澳門統計暨普查局",
+      "url": "https://www.dsec.gov.mo/zh-MO/",
+      "quote": "curl 跟随重定向后 HTTP 200（https://www.dsec.gov.mo/ 落地 /zh-MO/）。首页标明澳门特别行政区政府统计暨普查局／Direcção dos Serviços de Estatística e Censos，导航含“旅游、会展及博彩”、统计数据库、资料公布时间表、网络服务等；页脚地址为澳门宋玉生广场411-417号皇朝广场17楼，查询电邮 info@dsec.gov.mo。",
+      "kind": "official_website",
+      "locator": ""
+    },
+    {
+      "source_id": "SRC-20261126-0401",
+      "name": "Open Data in Tourism - Open Data Destination Germany",
+      "url": "https://open-data-germany.org/en/",
+      "quote": "curl 跟随重定向后 HTTP 200。首页标明 Open Data Destination Germany / Open Data in Tourism，导航含 MANUAL ON AI、OPEN DATA TECHNOLOGY、DATA RETRIEVAL、FAQ；页脚指向 germany.travel 法律声明。",
+      "kind": "official_website",
+      "locator": ""
+    },
+    {
+      "source_id": "SRC-20261126-0501",
+      "name": "teamLab 官方首页",
+      "url": "https://www.teamlab.art/",
+      "quote": "curl 无重定向 HTTP 200。首页可打开，版权署 teamLab。",
+      "kind": "official_website",
+      "locator": ""
+    },
+    {
+      "source_id": "SRC-20261126-0538",
+      "name": "Warner Bros. Studio Tour London 官方首页",
+      "url": "https://www.wbstudiotour.co.uk/",
+      "quote": "curl 无重定向 HTTP 200。导航列 2026/2027 专题档期，如 Hogwarts in the Snow 14 Nov 2026 – 17 Jan 2027 等。版权署 Warner Bros. Entertainment Inc.。",
+      "kind": "official_website",
+      "locator": ""
+    },
+    {
+      "source_id": "SRC-20261126-0560",
+      "name": "Fête des Lumières 官方首页",
+      "url": "https://www.fetedeslumieres.lyon.fr/",
+      "quote": "curl 跟随 1 次重定向后 HTTP 200，最终 /fr。写 2026 年 12 月 5 日至 8 日，超过 25 件作品。站点元数据亦写免费活动、由 Ville de Lyon 组织。误拟 /en/page/program、/en/page/map 为 404。",
+      "kind": "official_website",
+      "locator": ""
+    },
+    {
+      "source_id": "SRC-20261126-0614",
+      "name": "数字敦煌门户",
+      "url": "https://www.e-dunhuang.com/",
+      "quote": "curl HTTP 200。门户并列四个官方入口：资源库 Digital Resource Library、开放素材库 Open Material Library（链至 ip.e-dunhuang.com）、数字藏经洞 Digital Library Cave（链至 cave17.e-dunhuang.com）、敦煌学研究文献库 Digital Library for Dunhuang Studies（链至 dl.dha.ac.cn）。版权署敦煌研究院。须分项记录，不能写成同一个库。",
+      "kind": "official_website",
+      "locator": ""
+    },
+    {
+      "source_id": "SRC-20261126-0654",
+      "name": "PARIS MUSEUM PASS 官网首页（法文）",
+      "url": "https://www.parismuseumpass.fr/",
+      "quote": "本机 curl HTTP 403，Cloudflare。关键价目与规则以英文首页、/pass 与销售条件页的 WebFetch 正文为准。",
+      "kind": "official_website",
+      "locator": ""
+    },
+    {
+      "source_id": "SRC-20261126-0659",
+      "name": "Swiss Travel Pass 产品说明 | SBB",
+      "url": "https://www.sbb.ch/en/offers/swiss-travel-pass",
+      "quote": "curl HTTP 200。面向常住地在瑞士及列支敦士登以外的访客。Swiss Travel Pass 为连续 3、4、6、8 或 15 个旅行日不限次乘坐火车、巴士、船，含 90 多个城镇的当地公共交通，以及 Rigi、Stanserhorn、Stoos；全景列车不含座位预订及/或补价。Flex 为一个月内任选 3/4/6/8/15 日。青年未满25岁 30% 折扣（Youth）；未满16岁单独旅行 50% 折扣；6–16 岁子女随持票父母可免费获 Swiss Family Card；6 岁以下免费。山区及 RailAway 休闲项目可享 50% 折扣，Flex 仅在已激活日有效。须出示护照或官方身份证件原件。登录购买后可在 SBB Mobile 出示（不含 Flex）。本页正文未出现 museum / Museum Pass 字样。",
+      "kind": "official_website",
+      "locator": ""
+    },
+    {
+      "source_id": "SRC-20261126-0662",
+      "name": "大阪周遊パス官方首页 | スルッとKANSAI",
+      "url": "https://osaka-amazing-pass.com/",
+      "quote": "curl HTTP 200。标题写観光スポット約40カ所で入場が可能、電車・バスに乗り放題。可见标准版票价 ￥3,500 / ￥5,000，并预告关西空港版28小时券自10月1日起发售。版权署 SURUTTO KANSAI，购票走 スルッとQRtto。",
+      "kind": "official_website",
+      "locator": ""
+    }
+  ],
+  "events": [
+    {
+      "event_id": "CASE-20261126-0505",
+      "title": "Warner Bros. Studio Tour London — The Making of Harry Potter（伦敦哈利波特片场官方互动体验）",
+      "title_en": "",
+      "date_range": "",
+      "district": "",
+      "highlight": "这是本批最直接的影视 IP 实景互动导览样板，但未找到澳门《惊天魔盗团2》官方实景导览已落地产品的一手证据，故不得把伦敦档期、票价或站点改写成澳门路线。可复用：全程预购分时、现场不售票、家庭票与陪同票、餐饮/零售套票、季节主题覆盖同一动线、授权分销名单。对路氹演艺：Deluxe/Twilight 与宴会餐桌餐饮说明“同一空间可卖出夜间加价场”。对澳门光影节帮助有限。限制：含税情况未写清；售票截止日期冲突必须随附。",
+      "category": "R1_WEAPON_UPGRADE",
+      "admission": "94分 · A级信源",
+      "season": "",
+      "source_ref": "SRC-20261126-0538",
+      "domain_priority": "P1_CULTURE_TOURISM",
+      "image": "",
+      "media_status": "",
+      "ai_visual_label": "",
+      "ai_visual": false
+    },
+    {
+      "event_id": "CASE-20261126-0501",
+      "title": "teamLab Planets TOKYO / teamLab Borderless TOKYO（艺术集体 teamLab 东京两座官方沉浸馆；同运营方只占一席）",
+      "title_en": "",
+      "date_range": "",
+      "district": "",
+      "highlight": "未找到澳门《惊天魔盗团2》官方实景导览已落地产品的一手证据，故不编造该路线班期、票价或站点。可复用点在三场景：一是分时入场 + 动态定价 + Premium/Flexible 不限时优先票，可对标综合度假村沉浸馆的限流；二是茶屋、拉面、花店、纪念品等须“先入馆再消费”的二销，以及含茶套票预购；三是官方已核实 teamLab SuperNature Macao 位于路氹威尼斯人 Cotai Expo Hall F，常设，11:00–19:00，最晚入场提前 45 分钟，常规票 MOP/HKD 288.00、儿童 208.00、0–2 岁免费，茶屋加项 58.00（仅 7–8 月），票务走 Cotai Ticketing——这是已在路氹落地的对照样本，而不是要把东京两馆票价直接套用到澳门。冲突与不足必须随附：现场售票政策、3,600/3,800/3,400 起价与年历参考价、两馆重合率 30% 与一半。",
+      "category": "R1_WEAPON_UPGRADE",
+      "admission": "92分 · A级信源",
+      "season": "",
+      "source_ref": "SRC-20261126-0501",
+      "domain_priority": "P1_CULTURE_TOURISM",
+      "image": "",
+      "media_status": "",
+      "ai_visual_label": "",
+      "ai_visual": false
+    },
+    {
+      "event_id": "CASE-20261126-0609",
+      "title": "OSAKA AMAZING PASS / 大阪周游卡（交通+景点一卡通）",
+      "title_en": "",
+      "date_range": "",
+      "district": "",
+      "highlight": "这是反哺澳琴/港澳一程多站联票最接近的亚太样本：交通无限次 + 景点各一次 + 机场来城加价版 + 按自然日（或28小时）计时 + 二维码在闸机和门券两端核销。可对标设计“澳门半岛/路氹/横琴”分区或“口岸来城加价版”，但必须沿用官方已核实的规则去设计，不能照搬日元价格，也不能编造尚未公布的澳门站点或班期。儿童票与窗口销售政策要预先写清，避免像本例出现“不售儿童票”和“仅在线/又有窗口”的对外冲突。结算比例未公开，不编造。",
+      "category": "R1_WEAPON_UPGRADE",
+      "admission": "92分 · A级信源",
+      "season": "",
+      "source_ref": "SRC-20261126-0662",
+      "domain_priority": "P1_CULTURE_TOURISM",
+      "image": "",
+      "media_status": "",
+      "ai_visual_label": "",
+      "ai_visual": false
+    },
+    {
+      "event_id": "CASE-20261126-0607",
+      "title": "Paris Museum Pass（巴黎博物馆通票）",
+      "title_en": "",
+      "date_range": "",
+      "district": "",
+      "highlight": "可反哺澳门历史城区世界遗产数字化导览配套、以及澳琴/港澳一程多站中“多馆联票”一层的产品设计：用2/4/6日（或按小时连续）替代无限制年票，每站一次防止转借，临时特展另计，并写清免费人群以免错卖。官方公示价与渠道加价必须分开披露。分成比例未公开，不能编造与澳门场馆的结算。这不是交通通票，跨城段须另设计。",
+      "category": "R1_WEAPON_UPGRADE",
+      "admission": "91分 · A级信源",
+      "season": "",
+      "source_ref": "SRC-20261126-0654",
+      "domain_priority": "P1_CULTURE_TOURISM",
+      "image": "",
+      "media_status": "",
+      "ai_visual_label": "",
+      "ai_visual": false
+    },
+    {
+      "event_id": "CASE-20261126-0401",
+      "title": "DZT Knowledge Graph / Open Data Germany（德国国家旅游局开放数据知识图谱，含官方 API 与 MCP Server）",
+      "title_en": "",
+      "date_range": "",
+      "district": "",
+      "highlight": "不宜把德国 POI 直接当作澳门景点库，但可把其 Schema.org 属性、按对象标注的 CC 许可，以及“同一图谱同时提供 API 与 MCP”的做法，作为目的地数据标准与 MCP 服务建设的对标，而不是编造已有 GDCM 字段或未上线的本地 MCP。若未来为澳门世遗研学或跨区域文化研学路线建设只读知识服务，应先完成等价的对象模型和许可字段，再考虑代理接入。限制：必须免费登记并取得密钥；本轮未能读取实例；商业利用须逐条核对 schema:license，NC 或 unknown 不可当作开放数据；凭证不得公开进代码库。",
+      "category": "R1_WEAPON_UPGRADE",
+      "admission": "90分 · A级信源",
+      "season": "",
+      "source_ref": "SRC-20261126-0401",
+      "domain_priority": "P1_CULTURE_TOURISM",
+      "image": "",
+      "media_status": "",
+      "ai_visual_label": "",
+      "ai_visual": false
+    },
+    {
+      "event_id": "CASE-20261126-0508",
+      "title": "Fête des Lumières（里昂灯光节）",
+      "title_en": "",
+      "date_range": "",
+      "district": "",
+      "highlight": "未编造澳门光影节赞助额或《惊天魔盗团2》路线。对澳门光影节：可复用“主干免费 + 作品级冠名赞助 + 税政/企业捐赠机制说明 + 官方地图与信息点 + 临时餐饮特许”，用商业赞助而不是门票来变现。对路氹演艺：度假村可认领一件作品或做边界内的收费加层，但节日本体仍可保持免费。对影视 IP 导览帮助间接。限制：已签约赞助名单与金额未公开；2027 年日期未见。",
+      "category": "R1_WEAPON_UPGRADE",
+      "admission": "90分 · A级信源",
+      "season": "",
+      "source_ref": "SRC-20261126-0560",
+      "domain_priority": "P1_CULTURE_TOURISM",
+      "image": "",
+      "media_status": "",
+      "ai_visual_label": "",
+      "ai_visual": false
+    },
+    {
+      "event_id": "CASE-20261126-0602",
+      "title": "数字敦煌（资源库 / 开放素材库 / 数字藏经洞分项，敦煌研究院）",
+      "title_en": "",
+      "date_range": "",
+      "district": "",
+      "highlight": "这是反哺澳门历史城区世界遗产数字化导览与本地文创/老字号IP授权升级的首选分级样板：公众免费看加工后的浏览件；学术公益走成本或无偿授权；商用一事一议、禁止转授、整段遗产原数据原则上不出域。可把“资源库（看）/素材库（申请）/文献或建筑专题（分站）”拆开，而不是做一个含糊的“数字孪生总库”。授权价目未公开，不能编造澳门可用的单价或分成；亦不可把敦煌高清原图直接当作可自由商用素材。",
+      "category": "R1_WEAPON_UPGRADE",
+      "admission": "90分 · A级信源",
+      "season": "",
+      "source_ref": "SRC-20261126-0614",
+      "domain_priority": "P1_CULTURE_TOURISM",
+      "image": "",
+      "media_status": "",
+      "ai_visual_label": "",
+      "ai_visual": false
+    },
+    {
+      "event_id": "CASE-20261126-0608",
+      "title": "Swiss Travel Pass / Swiss Travel Pass Flex（瑞士旅行通票）",
+      "title_en": "",
+      "date_range": "",
+      "district": "",
+      "highlight": "可反哺澳琴/港澳一程多站联票设计的，是“交通主干 + 博物馆/景点免费层 + 连续日或弹性日 + 青年/家庭票”的打包方式，而不是把瑞郎价直接套到澳门或横琴。博物馆权益与交通价表分属不同官方页，设计澳门产品时也应把交通核销与场馆核销分项写清，避免只在宣传中承诺“含博物馆”却未在售票页载明。分成未公开，不编造。",
+      "category": "R1_WEAPON_UPGRADE",
+      "admission": "89分 · B级信源",
+      "season": "",
+      "source_ref": "SRC-20261126-0659",
+      "domain_priority": "P1_CULTURE_TOURISM",
+      "image": "",
+      "media_status": "",
+      "ai_visual_label": "",
+      "ai_visual": false
+    },
+    {
+      "event_id": "CASE-20261126-0109",
+      "title": "ITB China 2027",
+      "title_en": "",
+      "date_range": "",
+      "district": "",
+      "highlight": "对澳门及大湾区，ITB China 2027 是本窗口内最重要的中国入境与跨境招商会之一：可组织澳门目的地、酒店、会奖和演艺产品参展或派买家考察，用官方 Account 提前完成资料与约见，而不是只在 5 月下旬到场。会展数据服务应先以已打开的官方账户与 App 商店信息设计对接，待虚拟平台证书与 2027 应用更新可核验后再承诺在线撮合能力。广州联系点（TravelDaily）也可作为华南招商协作线索，但角色以联系页原文为准，不扩展解释。",
+      "category": "R1_WEAPON_UPGRADE",
+      "admission": "88分 · A级信源",
+      "season": "",
+      "source_ref": "SRC-20261126-0163",
+      "domain_priority": "P1_CULTURE_TOURISM",
+      "image": "",
+      "media_status": "",
+      "ai_visual_label": "",
+      "ai_visual": false
+    },
+    {
+      "event_id": "CASE-20261126-0301",
+      "title": "澳门统计暨普查局统计网站与时间序列网页服务（旅游、会展及博彩）",
+      "title_en": "",
+      "date_range": "",
+      "district": "",
+      "highlight": "可将 DSEC 关键指标与细分序列作为澳门文旅会展招商和客源结构的零幻觉基准：用月度入境旅客、个人游内地旅客、大湾区入境旅客（接口清单中有对应系列及 2017–2026 年可用期）回答“客从哪里来、规模多少”；用季度会展活动、会议、展览及会期回答“会展供给与参与规模”；用酒店入住率辅助住宿与接待能力判断；用人均消费辅助研学团预算的官方消费参照。限制：时间表页本轮无排期，存在发布滞后须以参考期核对（例如本轮核验日已是 11 月末，酒店入住率最新为 9 月、会展为第三季）；odweb 不能当公开接口；嵌入式网络服务页仍提示需联络；许可边界未在已打开页面完整展开。",
+      "category": "R1_WEAPON_UPGRADE",
+      "admission": "88分 · A级信源",
+      "season": "",
+      "source_ref": "SRC-20261126-0301",
+      "domain_priority": "P3_FINANCE_MACRO",
+      "image": "",
+      "media_status": "",
+      "ai_visual_label": "",
+      "ai_visual": false
+    }
+  ]
+}</script>
+<script>
+(function () {
+  var dataNode = document.getElementById("aasds-data");
+  var errorNode = document.getElementById("data-error");
+  var data;
+  try {
+    data = JSON.parse(dataNode && dataNode.textContent ? dataNode.textContent : "");
+    if (!data || typeof data !== "object") throw new Error("empty");
+  } catch (err) {
+    if (errorNode) errorNode.hidden = false;
+    return;
+  }
+
+  function selectedValues(key) {
+    return Array.prototype.map.call(
+      document.querySelectorAll('.filter-group[data-filter-key="' + key + '"] .filter-chip.is-active'),
+      function (el) { return el.getAttribute("data-value"); }
+    );
+  }
+
+  function matchEl(el, filters) {
+    return ["season", "district", "category", "media"].every(function (key) {
+      var selected = filters[key];
+      if (!selected.length) return true;
+      return selected.indexOf(el.getAttribute("data-" + key)) !== -1;
+    });
+  }
+
+  function closePopovers(exceptWrap) {
+    document.querySelectorAll(".source-badge[aria-expanded='true']").forEach(function (btn) {
+      if (exceptWrap && exceptWrap.contains(btn)) return;
+      btn.setAttribute("aria-expanded", "false");
+      var pop = btn.parentElement && btn.parentElement.querySelector(".source-popover");
+      if (pop) pop.hidden = true;
+    });
+  }
+
+  function applyFilters() {
+    var filters = {
+      season: selectedValues("season"),
+      district: selectedValues("district"),
+      category: selectedValues("category"),
+      media: selectedValues("media")
+    };
+    var rows = document.querySelectorAll(".matrix tbody tr[data-event-id]");
+    var cards = document.querySelectorAll(".record-card[data-event-id]");
+    var visibleIds = [];
+    rows.forEach(function (row) {
+      var ok = matchEl(row, filters);
+      row.hidden = !ok;
+      if (ok) visibleIds.push(row.getAttribute("data-event-id"));
+    });
+    cards.forEach(function (card) {
+      card.hidden = !matchEl(card, filters);
+    });
+    var n = visibleIds.length;
+    var m = rows.length;
+    var count = document.querySelector(".result-count");
+    if (count) count.textContent = "显示 " + n + " / 共 " + m + " 条";
+    var emptyRow = document.querySelector(".matrix-empty");
+    if (emptyRow) emptyRow.hidden = n !== 0;
+    updateLedger(visibleIds);
+    updatePrintNote(filters, n, m);
+    return visibleIds;
+  }
+
+  function updateLedger(visibleIds) {
+    var vis = {};
+    visibleIds.forEach(function (id) { vis[id] = true; });
+    document.querySelectorAll(".ledger-item[data-source-id]").forEach(function (item) {
+      var sid = item.getAttribute("data-source-id");
+      var count = 0;
+      document.querySelectorAll(".matrix tbody tr[data-event-id]").forEach(function (row) {
+        if (!vis[row.getAttribute("data-event-id")]) return;
+        var badge = row.querySelector(".source-badge[data-source-id]");
+        if (badge && badge.getAttribute("data-source-id") === sid) count += 1;
+      });
+      var node = item.querySelector(".cite-count");
+      if (!node) return;
+      if (count === 0) {
+        node.textContent = "未被引用";
+        node.classList.add("is-unused");
+      } else {
+        node.textContent = "被 " + count + " 条可见事件引用";
+        node.classList.remove("is-unused");
+      }
+    });
+  }
+
+  function updatePrintNote(filters, n, m) {
+    var note = document.querySelector(".print-filter-note");
+    if (!note) return;
+    var active = filters.season.length + filters.district.length + filters.category.length + filters.media.length;
+    if (!active) {
+      note.hidden = true;
+      note.textContent = "";
+      return;
+    }
+    note.hidden = false;
+    note.textContent = "打印范围：当前筛选结果 显示 " + n + " / 共 " + m + " 条";
+  }
+
+  document.querySelectorAll(".filter-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var pressed = chip.getAttribute("aria-pressed") === "true";
+      chip.setAttribute("aria-pressed", pressed ? "false" : "true");
+      chip.classList.toggle("is-active", !pressed);
+      applyFilters();
+    });
+  });
+
+  var clearBtn = document.querySelector(".filter-clear");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", function () {
+      document.querySelectorAll(".filter-chip").forEach(function (chip) {
+        chip.setAttribute("aria-pressed", "false");
+        chip.classList.remove("is-active");
+      });
+      applyFilters();
+    });
+  }
+
+  document.addEventListener("click", function (ev) {
+    var wrap = ev.target.closest ? ev.target.closest(".source-badge-wrap") : null;
+    var btn = ev.target.closest ? ev.target.closest(".source-badge[data-source-id]") : null;
+    if (btn) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var willOpen = btn.getAttribute("aria-expanded") !== "true";
+      closePopovers(willOpen ? wrap : null);
+      btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      var pop = wrap && wrap.querySelector(".source-popover");
+      if (pop) pop.hidden = !willOpen;
+      return;
+    }
+    closePopovers(null);
+  });
+
+  var dialog = document.getElementById("record-detail");
+  var dialogBody = dialog ? dialog.querySelector(".dialog-body") : null;
+  var lastFocus = null;
+  var currentId = null;
+
+  function visibleIds() {
+    return Array.prototype.map.call(
+      document.querySelectorAll(".matrix tbody tr[data-event-id]:not([hidden])"),
+      function (row) { return row.getAttribute("data-event-id"); }
+    );
+  }
+
+  function templateFor(id) {
+    return document.querySelector('#detail-templates [data-detail-for="' + CSS.escape(id) + '"]');
+  }
+
+  function rowFor(id) {
+    return document.querySelector('.matrix tbody tr[data-event-id="' + CSS.escape(id) + '"]');
+  }
+
+  function openDetail(id) {
+    if (!dialog || !dialogBody) return;
+    var tpl = templateFor(id);
+    if (!tpl) return;
+    lastFocus = document.activeElement;
+    currentId = id;
+    dialogBody.innerHTML = tpl.innerHTML;
+    document.body.classList.add("dialog-open");
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+    var closeBtn = dialog.querySelector(".dialog-close");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeDetail() {
+    if (!dialog) return;
+    if (typeof dialog.close === "function" && dialog.open) dialog.close();
+    else dialog.removeAttribute("open");
+    document.body.classList.remove("dialog-open");
+    var target = lastFocus && document.contains(lastFocus) ? lastFocus : rowFor(currentId);
+    if (target && target.focus) target.focus();
+    currentId = null;
+  }
+
+  function moveDetail(step) {
+    var ids = visibleIds();
+    if (!ids.length || !currentId) return;
+    var idx = ids.indexOf(currentId);
+    if (idx < 0) idx = 0;
+    var next = ids[(idx + step + ids.length) % ids.length];
+    openDetail(next);
+  }
+
+  document.querySelectorAll(".matrix tbody tr[data-event-id], .record-card[data-event-id]").forEach(function (el) {
+    el.addEventListener("click", function (ev) {
+      if (ev.target.closest && ev.target.closest(".source-badge-wrap, a, button")) return;
+      openDetail(el.getAttribute("data-event-id"));
+    });
+    el.addEventListener("keydown", function (ev) {
+      if (ev.target.closest && ev.target.closest(".source-badge, button, a")) return;
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        openDetail(el.getAttribute("data-event-id"));
+      }
+    });
+  });
+
+  if (dialog) {
+    dialog.addEventListener("click", function (ev) {
+      if (ev.target === dialog) closeDetail();
+    });
+    dialog.addEventListener("cancel", function (ev) {
+      ev.preventDefault();
+      closeDetail();
+    });
+    var prev = dialog.querySelector(".dialog-prev");
+    var next = dialog.querySelector(".dialog-next");
+    var closeBtn = dialog.querySelector(".dialog-close");
+    if (prev) prev.addEventListener("click", function () { moveDetail(-1); });
+    if (next) next.addEventListener("click", function () { moveDetail(1); });
+    if (closeBtn) closeBtn.addEventListener("click", closeDetail);
+    dialog.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        closeDetail();
+        return;
+      }
+      if (ev.key !== "Tab") return;
+      var focusables = dialog.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+      var list = Array.prototype.filter.call(focusables, function (n) { return !n.disabled && n.offsetParent !== null; });
+      if (!list.length) return;
+      var first = list[0];
+      var last = list[list.length - 1];
+      if (ev.shiftKey && document.activeElement === first) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && document.activeElement === last) {
+        ev.preventDefault();
+        first.focus();
+      }
+    });
+  }
+
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape") closePopovers(null);
+  });
+
+  applyFilters();
+})();
+</script>
+</body>
+</html>

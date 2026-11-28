@@ -1,0 +1,37 @@
+{
+  "skin_mode": "all",
+  "bundled_stats": {
+    "inlined": 0,
+    "missing_degraded": 0,
+    "intercepted": 0,
+    "already_data_uri": 0,
+    "out_json": "releases\\edition_2026_01\\aasds_governed_publication_bundled.json"
+  },
+  "artifacts": [
+    {
+      "path": "aasds_governed_publication_bundled.json",
+      "bytes": 99531,
+      "sha256": "24bbd069efb64612ac053ad002ff579091daf1e2b5f5dbe9e501bd6b7ea174a4"
+    },
+    {
+      "path": "aasds_governed_publication_checklist.md",
+      "bytes": 11187,
+      "sha256": "6a3c179bbb9ebf658e52b019e687fb031b237e959043ef81f971a41b26e4333b"
+    },
+    {
+      "path": "aasds_governed_publication_concierge.html",
+      "bytes": 425469,
+      "sha256": "72e176c70d824c692b8df17c674a899ac2e03436be925580149d3667d5a7bc58"
+    },
+    {
+      "path": "aasds_governed_publication_dossier.html",
+      "bytes": 491864,
+      "sha256": "752cd3214b7899c51edd95f49f3e7aec9ea84f93391ee7bbf2643235e7b4f53d"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1344,
+      "sha256": "a8a4b0f2c44f1c5a91d4fd02dbbcf76f2acda15999307baf8c013e5644c3b919"
+    }
+  ]
+}
