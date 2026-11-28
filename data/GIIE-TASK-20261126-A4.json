@@ -1,0 +1,990 @@
+{
+  "meta": {
+    "task_id": "GIIE-TASK-20261126-A4",
+    "generated_at": "2026-11-27T00:15:27+08:00",
+    "contract_source": "沿用已封存文件 /workspace/giie-task-20261126-a3/GIIE-TASK-20261126-A3.json 的根对象与字段结构（meta、sources、cases、opportunities 及各数组字段名与顺序）。本轮的直接对照本即为该已封存 A3 文件，未改其内容。契约最初源自已封存 /workspace/giie-task-20261126-a/GIIE-TASK-20261126-A.json。本轮仍未找到名为 “GIIE V2.0 数据契约” 的原文；不声称已获得该契约原文。",
+    "assumptions": [
+      "五级成熟度枚举与上一轮相同：VERIFIED（一手页面打开且关键事实可在该页核对）、PARTIALLY_VERIFIED（一手页面可打开但部分字段靠其他可靠来源、需登录、或页面信息不完整而需降权）、CORROBORATED（无一手页、但≥2 个独立可靠来源相互印证；本文件未使用该档作为主结论来源）、INSUFFICIENT（来源不足、403/证书失败/超时/正文缺失或关键商务条款无法复核）、UNVERIFIED（仅有声称、未能打开或无法核对；本文件未将任何写入案例的核心事实单独标为该档）。",
+      "sources[] 字段顺序与上一轮一致：source_id, url, title, source_type, publisher, verification_status, http_status, accessed_at, http_status_note。http_status 为整数，或在未能建立 HTTP 会话时为 null。source_id 从 SRC-20261126-0301 起递增，不接续上一轮 0001、0101 或 0201。",
+      "source_type 沿用已封存 A3 已出现的枚举，未新增类型。本轮使用了 official_website、official_docs、official_news。公开 API 端点、WSDL/SDMX 结构响应与官方使用条款页映射为 official_docs；统计发布页、政策栏目与机构主页映射为 official_website；官方新闻/数据解读稿映射为 official_news。本轮未使用 app_store、official_store_api、play_store、vendor_or_platform_showcase。",
+      "cases[] 字段顺序与上一轮一致，并保留 source_ids。经率总明确授权，本轮在每条 cases 追加唯一新字段 domain_priority，固定取值为 P3_FINANCE_MACRO，并放在 cases 对象的最后一个键（即 local_arbitrage_edge 之后），以保持原 10 个业务/技术字段的相对顺序不变。sources 与 opportunities 不添加该字段。case_id 为 CASE-20261126-0301 至 0310：0301–0305 为港澳及大湾区旅游经济、入境客流、会展统计与跨境支付/通关政策一手发布源；0306–0310 为全球及亚太宏观利率、汇率与国际航空/旅游景气度官方公开数据接口或发布源。",
+      "opportunities[] 字段顺序与上一轮一致。每个 case 对应恰好 1 条 opportunity，编号 OPP-20261126-0301 起。路线仅使用 R1_WEAPON_UPGRADE、R2_OPP_VALIDATION、R3_INTEL_PRODUCT、R4_ARCHIVE_WATCH。本批以官方数据产品化或持续盯梢为主，多用 R3_INTEL_PRODUCT 或 R4_ARCHIVE_WATCH，不硬套武器升级。",
+      "本批仅作宏观经济与旅游经济公开数据的只读事实核验，不针对具体证券或衍生品给出投资指引或价格走势判断。利率、汇率只记录数据源提供何种公开指标、更新频率与获取门槛，不演绎应当如何使用这些价格。local_arbitrage_edge、statement 与摘要同样遵守此限制。",
+      "任务举例的十个官方/权威数据源经一手官网或公开接口实测均存在，故未做替换。人民银行与外汇局均有可打开的官方网站，但只占一席：本轮选用国家外汇管理局作为“跨境便利化公开公报”主发布口，因其政策法规栏目刊载便利化通知、并发布国际收支等统计与年度发布时间表；中国人民银行官网已核实存在，且部分通知为两部门联合发布，故人民银行不另占一席，仅作为联合发文事实与官方主页来源写入外汇局案例。",
+      "IATA 的 Monthly Air Traffic Statistics 完整数据集为订阅产品，公开产品页未列出价格，但官方新闻稿与 Economics 图书馆中的 Air Passenger Market Analysis 月报 PDF 可免费下载；按任务要求如实记录免费部分与付费墙，不因此替换该标的。UN Tourism 主站与数据看板本轮 curl 与 WebFetch 均为 Cloudflare 403，但官方 World Tourism Report 站点 wtr.untourism.int 返回 200，故保留该标的并降权看板。IMF 数据门户与 imf.org 主站本轮 curl 为 Akamai 403、WebFetch 超时，但 api.imf.org 的公开 SDMX 3.0 端点无需密钥返回 200，故保留该标的并并列记录门户门墙与接口实测。",
+      "价格、门槛、更新频率或访问路径冲突一律并列，不做折中。包括但不限于：DSEC《资料公布时间表》页面打开后默认显示“没有记录”，但公开网页服务返回的关键指标带有明确周期（月度/季度）与最新参考期；DSEC 网络服务介绍页写“如需使用该服务，请联络我们或按此连结”，而 TimeSeriesDatabase.asmx 的 HTTP GET 本轮在未提交密钥的情况下返回 XML；澳门旅游数据+页面可无需登录浏览，但使用条款将内容限于个人或机构非商业用途并须注明来源；旅发局常见问题写个人用户登记费用全免、2002 年起报告可于旅业网浏览，同时《统计或其他刊物之具体使用条款与细则》限定个人及非商业用途、商业使用须书面同意，印刷版另有购物条款与手续费；横琴新站 https://www.hengqin.gov.cn/drs/ 于 2026-11-23 宣布改版并可打开，旧路径 /stats2026/ 本轮 403，首页列出的 2026 年 1–7 月经济运行简况链接指向 /stats/ 下页面本轮 404；外汇局页脚写“版权所有 授权转载”，法律声明则禁止未经许可的商业性转载、经许可可作非商业转载并注明来源；FRED 官方文档与无密钥接口响应均要求 api_key，本机 curl 对站点为 HTTP/2 失败或 HTTP/1.1 超时，文档正文由 WebFetch 取得；IMF 门户 403 与公开 SDMX 接口 200 并存，api.imf.org 根路径本轮 502；IATA 订阅产品页未列价格，与可免费下载的月度分析 PDF、新闻稿并存。",
+      "技术栈凡官方未公布者，一律写“未在官方材料中披露”，仅补充可观察的协议与格式（如 ASP.NET 网页服务返回 XML、HKMA 与 IMF 返回 JSON、FRED 文档写明 XML/JSON/CSV/XLSX、IATA 提供 Excel 与看板）。不以接口路径反推未公开的内部技术栈。",
+      "丢弃或未作为依据的失败/不适配链接包括：为 DSEC 介绍/法例/网络服务误拟的 /Home/AboutUs/ 与 /Service/NetworkService 等路径（HTTP 200 但落地 /404，属软 404）；https://www.dsec.gov.mo/WebServices/ListOfKeyIndicatorID.aspx?lang=zh-MO 先 302 至 http 再 500；错误参数的 getIndicatorID 返回 500（正确参数名为 strIndicatorDescription）；为旅发局条款误拟的 /tc/about_hktb/terms_conditions/ 及更长路径 404（正确路径为 /tc/research_statistics/terms_and_conditions/index.html）；https://dataplus.macaotourism.gov.mo/Home/Term?lang=S 本轮 200 但正文长度为 0（条款以平台首页页脚全文为准）；横琴 https://www.hengqin.gov.cn/stats2026/zwgk/jcgk/zcwj/index.html、/stats/tjyw/tjsj/ 及相关经济运行简况旧链 404；缺末尾斜杠的 https://www.hengqin.gov.cn/drs/tjgz/tjsj 本轮被重定向后 500（带斜杠的同路径 200）；为外汇局统计栏目误拟的 /safe/sjfb/、/safe/sjnb/ 404；为金管局开放数据误拟的 /eng/data-publications-and-research/data/ 404；https://wtr.untourism.int/about 与 /en 404；https://www.imf.org/external/sdmx/2.1/ 403。上述 404 及软 404、空正文条款页不写入 sources。"
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "SRC-20261126-0301",
+      "url": "https://www.dsec.gov.mo/zh-MO/",
+      "title": "主頁 -- 澳門統計暨普查局",
+      "source_type": "official_website",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:05+08:00",
+      "http_status_note": "curl 跟随重定向后 HTTP 200（https://www.dsec.gov.mo/ 落地 /zh-MO/）。首页标明澳门特别行政区政府统计暨普查局／Direcção dos Serviços de Estatística e Censos，导航含“旅游、会展及博彩”、统计数据库、资料公布时间表、网络服务等；页脚地址为澳门宋玉生广场411-417号皇朝广场17楼，查询电邮 info@dsec.gov.mo。"
+    },
+    {
+      "source_id": "SRC-20261126-0302",
+      "url": "https://www.dsec.gov.mo/zh-MO/Statistic?id=4",
+      "title": "旅游、会展及博彩 -- 统计数据 -- 澳门统计暨普查局",
+      "source_type": "official_website",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:00:59+08:00",
+      "http_status_note": "curl HTTP 200。分类页在导航与标题中确认存在“旅游、会展及博彩”专题；具体刊物或指标列表主要由前端脚本加载，本轮静态 HTML 未见完整表列，故不以该页单独作为更新频率或最新数值的证据。"
+    },
+    {
+      "source_id": "SRC-20261126-0303",
+      "url": "https://www.dsec.gov.mo/zh-MO/Statistic/Release",
+      "title": "资料公布时间表 -- 统计数据 -- 澳门统计暨普查局",
+      "source_type": "official_website",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:04+08:00",
+      "http_status_note": "curl HTTP 200。页面标题为资料公布时间表，但默认容器显示“没有记录”（#no-data-text）。本轮未能从该页核到逐项发布时间，周期证据改以公开网页服务返回的 DataPeriod 与 ReferencePeriod 为准，并在此并列保留“时间表页打开但无记录”这一事实。"
+    },
+    {
+      "source_id": "SRC-20261126-0304",
+      "url": "https://www.dsec.gov.mo/TimeSeriesDatabase.asmx",
+      "title": "TimeSeriesDatabase Web Service",
+      "source_type": "official_docs",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:11+08:00",
+      "http_status_note": "curl HTTP 200。官方 ASP.NET 网页服务目录列出 getIndicatorID、getIndicatorLatestNValues、getKeyIndicatorList、getKeyIndicatorValue 等操作，并提供 WSDL 链接。页面注明该服务不完全符合 WS-I Basic Profile v1.1（存在操作名重载）。未在该页看到密钥或登录要求。"
+    },
+    {
+      "source_id": "SRC-20261126-0305",
+      "url": "https://www.dsec.gov.mo/TimeSeriesDatabase.asmx?WSDL",
+      "title": "TimeSeriesDatabase Web Service WSDL",
+      "source_type": "official_docs",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:58:56+08:00",
+      "http_status_note": "curl HTTP 200，Content-Type text/xml。WSDL 写明 HTTP GET 参数：getIndicatorID 使用 strIndicatorDescription 与 vLanguageType；getIndicatorLatestNValues 使用 iIndicatorID、vLanguageType、vFunctionType、vDataPeriodType、iLatestNRecords；getKeyIndicatorList／getKeyIndicatorValue 使用 vLanguageType 及 iKeyIndicatorID。命名空间为 http://www.dsec.gov.mo/。"
+    },
+    {
+      "source_id": "SRC-20261126-0306",
+      "url": "https://www.dsec.gov.mo/TimeSeriesDatabase.asmx/getKeyIndicatorList?vLanguageType=TraditionalChinese",
+      "title": "getKeyIndicatorList 公开 HTTP GET 实测",
+      "source_type": "official_docs",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:15+08:00",
+      "http_status_note": "curl HTTP 200，返回 XML，StatusCode=0。清单含关键指标及周期，例如：入境旅客（KeyIndicatorID 27，Monthly）、入境不过夜旅客（127，Monthly）、酒店业场所入住率（9，Monthly）、会议及展览活动（193，Quarterly）、会议／展览及会期、旅客人均消费（季度）等。本轮未提交 API 密钥。"
+    },
+    {
+      "source_id": "SRC-20261126-0307",
+      "url": "https://www.dsec.gov.mo/TimeSeriesDatabase.asmx/getKeyIndicatorValue?iKeyIndicatorID=27&vLanguageType=TraditionalChinese",
+      "title": "getKeyIndicatorValue（入境旅客等）公开 HTTP GET 实测",
+      "source_type": "official_docs",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:05:06+08:00",
+      "http_status_note": "curl HTTP 200，XML。指标 27（入境旅客）返回 IndicatorValue=3823243，单位人次，ReferencePeriod=2026年10月。同方法实测：指标 9（酒店业场所入住率）2026年9月为 88.0%；指标 193（会议及展览活动）2026年第三季为 363 项。返回片段含“资料由澳门统计暨普查局提供”。未提交密钥。"
+    },
+    {
+      "source_id": "SRC-20261126-0308",
+      "url": "https://www.dsec.gov.mo/TimeSeriesDatabase.asmx/getIndicatorLatestNValues?iIndicatorID=14168&vLanguageType=TraditionalChinese&vFunctionType=VAL&vDataPeriodType=Monthly&iLatestNRecords=3",
+      "title": "getIndicatorLatestNValues 公开 HTTP GET 实测",
+      "source_type": "official_docs",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:05:10+08:00",
+      "http_status_note": "curl HTTP 200，XML，StatusCode=0。先以 getIndicatorID?strIndicatorDescription=入境旅客 于 2026-11-27T00:01:18+08:00 取得系列，其中 IndicatorID 14168 为“个人游中国内地入境旅客”（层级：2008年及之后旅客数目—旅客），可用年／季／月，MaxYear=2026。本请求取最近 3 条月度值，最新一条 ReferencePeriod=2026年10月、IndicatorValue=1561281（人次）。错误参数名 vIndicatorDescription 的对照请求曾返回 500（Missing parameter: strIndicatorDescription），该失败请求不另作来源。"
+    },
+    {
+      "source_id": "SRC-20261126-0309",
+      "url": "https://www.dsec.gov.mo/zh-MO/Service/WebService",
+      "title": "网络服务 -- 统计服务 -- 澳门统计暨普查局",
+      "source_type": "official_website",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:05:53+08:00",
+      "http_status_note": "curl HTTP 200。正文写明：若要在网页内直接引用统计局编制的官方统计资料，可使用网络服务（Web Services）嵌入所需资料并与其网页系统同步更新；举例提到旅游局；并写“如需使用该服务，请联络我们或按此连结”。该页未列出资费，也未写明必须申请密钥才能调用本轮已实测的 ASMX GET。"
+    },
+    {
+      "source_id": "SRC-20261126-0310",
+      "url": "https://www.dsec.gov.mo/zh-MO/About/Law",
+      "title": "相关法例 -- 关于我们 -- 澳门统计暨普查局",
+      "source_type": "official_docs",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:05:55+08:00",
+      "http_status_note": "curl HTTP 200。页面收录澳门资料统计体系（SIEM）相关法例文本，写明统计编制机关为统计暨普查局（DSEC）与澳门金融管理局（AMCM），并称 DSEC 为全面协调澳门特别行政区统计活动的主要统计编制机关。本轮未见单独的数据再分发许可条款；私隐声明页（同站 /zh-MO/Home/Privacy，HTTP 200）亦不构成版权许可。"
+    },
+    {
+      "source_id": "SRC-20261126-0311",
+      "url": "https://www.dsec.gov.mo/odweb/",
+      "title": "统计暨普查局开放统计数据平台（需申请帐号）",
+      "source_type": "official_website",
+      "publisher": "澳門特別行政區政府統計暨普查局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:02:42+08:00",
+      "http_status_note": "curl HTTP 200。该页为登录／申请平台，而非无需帐号的公开接口。平台使用条款写明仅澳门注册高等教育机构现职教研人员可申请，每个研究题目最多三个帐号，授权期限最长一年，帐号不得转借。页脚版权为“©2019 澳门特别行政区政府统计暨普查局版权所有”。不得将该平台与免密钥的 TimeSeriesDatabase.asmx 混同。"
+    },
+    {
+      "source_id": "SRC-20261126-0312",
+      "url": "https://dataplus.macaotourism.gov.mo/?lang=S",
+      "title": "澳门旅游数据+",
+      "source_type": "official_website",
+      "publisher": "澳門特別行政區政府旅遊局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:18+08:00",
+      "http_status_note": "curl HTTP 200（无 lang 参数时落地 ?lang=T，简体为 ?lang=S，体量相同）。平台列出互动数据（总入境旅客、客源市场、留宿／不过夜、入境方式、平均逗留、酒店住客与入住率、个人游签注、黄金周等）及旅游统计报表（区域旅游数据、市场表现、综合指标、十大客源、酒店协会会员酒店入住率及房价、旅游业统计报告等）。电邮订阅需填表。页脚版权“© 2026 澳门特别行政区政府旅游局版权所有”，并载全文使用条款：内容原则上只供个人或机构非商业用途，可下载、显示、列印及复制但须注明旅游局为资料来源；未经许可不得翻印、编辑、发布或上载全部或部分内容。联络地址为澳门宋玉生广场335-341号获多利大厦12楼，电邮 mgto@macaotourism.gov.mo。本轮浏览该页无需登录。"
+    },
+    {
+      "source_id": "SRC-20261126-0313",
+      "url": "https://www.gov.mo/zh-hans/services/ps-1656/",
+      "title": "PS-1656 旅游统计资料查询 – 澳门特别行政区政府入口网站",
+      "source_type": "official_website",
+      "publisher": "澳門特別行政區政府入口網站／澳門特別行政區政府旅遊局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:26+08:00",
+      "http_status_note": "curl HTTP 200。服务介绍写明公众可书面、电话及亲临旅游局查询，并推出“澳门旅游数据+”平台，内容包括互动数据、统计报表、电子刊物、其他旅游相关统计资料及访澳客源市场分布图。给出数据+网址（文中为 http://dataplus.macaotourism.gov.mo）及旅游局联络方式。页面显示最后更新时间：2026-08-26 11:03。"
+    },
+    {
+      "source_id": "SRC-20261126-0314",
+      "url": "https://www.macaotourism.gov.mo/",
+      "title": "Macao Government Tourism Office",
+      "source_type": "official_website",
+      "publisher": "澳門特別行政區政府旅遊局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:20+08:00",
+      "http_status_note": "curl HTTP 200，落地 /en/。页脚写 Macao Government Tourism Office 与 Copyright © 2026 MGTO. All rights reserved.，地址与数据+页一致。该站以游客行程与活动资讯为主，不是统计库本体。"
+    },
+    {
+      "source_id": "SRC-20261126-0315",
+      "url": "https://www.dst.gov.mo/",
+      "title": "澳门特别行政区政府旅游局",
+      "source_type": "official_website",
+      "publisher": "澳門特別行政區政府旅遊局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:24+08:00",
+      "http_status_note": "curl HTTP 200。dst.gov.mo 为旅游局另一官方域名，含公共服务与新闻等政务内容。本轮用其确认机构主体，不以该首页替代数据+平台的指标清单。"
+    },
+    {
+      "source_id": "SRC-20261126-0316",
+      "url": "https://partnernet.hktb.com/",
+      "title": "香港旅游发展局旅业网 PartnerNet",
+      "source_type": "official_website",
+      "publisher": "香港旅遊發展局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:27+08:00",
+      "http_status_note": "curl HTTP 200，落地 https://partnernet.hktb.com/china/sc/home/index.html。旅业网为旅发局面向业界与注册用户的官方站点，研究及统计栏目由此进入。"
+    },
+    {
+      "source_id": "SRC-20261126-0317",
+      "url": "https://partnernet.hktb.com/tc/research_statistics/latest_statistics/index.html",
+      "title": "最新统计资料 -- 香港旅游发展局旅业网",
+      "source_type": "official_website",
+      "publisher": "香港旅遊發展局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:28+08:00",
+      "http_status_note": "curl HTTP 200。页面列出过去 12 个月统计资料，本轮可见 2026 年 10 月 30 日发布“2026 年 9 月访港旅客人次”，并有 8 月至 2 月等更早月份的对应发布记录。该页可在未登录状态下阅读发布日历。"
+    },
+    {
+      "source_id": "SRC-20261126-0318",
+      "url": "https://partnernet.hktb.com/tc/research_statistics/faqs/index.html",
+      "title": "常见问题 -- 研究及统计 -- 香港旅游发展局旅业网",
+      "source_type": "official_website",
+      "publisher": "香港旅遊發展局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:30+08:00",
+      "http_status_note": "curl HTTP 200。FAQ 写明：2002 年起统计报告可在旅业网“研究及统计”浏览；无帐号者可登记为“个人用户（费用全免）”后登录查阅；每月《访港旅客统计报告》及《酒店入住率报告》于下一个月最后一个工作天在旅业网上载。并说明不提供按省、市划分的内地访港实际人数，仅可参考年刊《访港旅客分析报告》中的估计百分比；消费数字见每半年出版的《与入境旅游相关的消费》。另有会展奖励旅游统计等刊物入口见出版物目录。"
+    },
+    {
+      "source_id": "SRC-20261126-0319",
+      "url": "https://partnernet.hktb.com/tc/research_statistics/research_publications/index.html?id=3631",
+      "title": "[访港旅客] 访港旅客统计（月刊）",
+      "source_type": "official_website",
+      "publisher": "香港旅遊發展局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:06:06+08:00",
+      "http_status_note": "curl HTTP 200。刊物页写明最新版本：2026 年 10 月；刊期月刊；“可供网上免费阅读（只限 2002 年或以后资料）”；内容包括按国籍及来港交通工具计的访港旅客人数、主要市场旅客特征、香港居民离港数字。页面列出 2026 年 1–10 月及更早年份的“下载版 / XLS”。备注称 2002 年起不再提供印刷版本，另有“按需求印刷”服务；订购印刷版需额外缴付相当于所订购刊物金额（该页写 HK$50 / US$7）的 50% 作为手续费，国际汇票另加 8 美元手续费。本轮未点击下载文件，亦未注册帐号，故不以未登录下载是否畅通为已核实结论。同目录页还提示存在《统计数据或其他刊物之具体使用条款与细则》及购物条款。"
+    },
+    {
+      "source_id": "SRC-20261126-0320",
+      "url": "https://partnernet.hktb.com/tc/research_statistics/terms_and_conditions/index.html",
+      "title": "统计或其他刊物之具体使用条款与细则",
+      "source_type": "official_docs",
+      "publisher": "香港旅遊發展局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:06:04+08:00",
+      "http_status_note": "curl HTTP 200。条款写明：统计报告或其他刊物所载资料纯粹提供作个人及非商业用途；若作商业用途须致函旅发局取得明确书面同意；未经同意不得转售、再分发或改动完整性。页内注明本页于 2012 年 6 月更新，版权声明为“香港旅游发展局版权所有 2012 年”。"
+    },
+    {
+      "source_id": "SRC-20261126-0321",
+      "url": "https://partnernet.hktb.com/tc/research_statistics/terms_of_purchase/index.html",
+      "title": "香港旅游发展局网站或联系网站之购物条款",
+      "source_type": "official_docs",
+      "publisher": "香港旅遊發展局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:06:05+08:00",
+      "http_status_note": "curl HTTP 200。购物条款适用于购买旅发局资料，说明可在送货前经合理通知更改价格；香港本地机构通常以支票付款抬头“香港旅游发展局”，非本地机构以港币电汇；收妥付款后才安排送交，电子资料经互联网传输。该页未列出各月刊的完整现行标价表，仅与刊物页的印刷手续费说明并存。"
+    },
+    {
+      "source_id": "SRC-20261126-0322",
+      "url": "https://www.hengqin.gov.cn/",
+      "title": "横琴粤澳深度合作区",
+      "source_type": "official_website",
+      "publisher": "横琴粤澳深度合作区",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:31+08:00",
+      "http_status_note": "curl HTTP 200。合作区官方门户可打开，作为机构入口核验；统计与政策细目以发改统计局子站为准。"
+    },
+    {
+      "source_id": "SRC-20261126-0323",
+      "url": "https://www.hengqin.gov.cn/drs/",
+      "title": "横琴粤澳深度合作区发展改革和统计局",
+      "source_type": "official_website",
+      "publisher": "横琴粤澳深度合作区发展改革和统计局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:36+08:00",
+      "http_status_note": "curl HTTP 200。新站首页列出信息动态、通知公告、政策文件、项目信息、统计数据等入口，英文名为 Development, Reform and Statistics Bureau of Guangdong-Macao In-Depth Cooperation Zone in Hengqin。页内同时出现指向 https://www.hengqin.gov.cn/drs/ 新路径与 /stats2026/ 旧路径的导航。首页可见“2026年1-7月横琴粤澳深度合作区经济运行简况”标题，但其链接指向 /stats/ 下旧地址（该旧地址另测为 404，见案例说明）。联系电话含统计处 0756-8937972，办公地址为广东省横琴粤澳深度合作区港澳大道868号市民服务中心1号楼5楼，邮箱 DRS@hengqin.gov.cn。"
+    },
+    {
+      "source_id": "SRC-20261126-0324",
+      "url": "https://www.hengqin.gov.cn/drs/tjgz/tjsj/",
+      "title": "统计数据_横琴粤澳深度合作区发展改革和统计局",
+      "source_type": "official_website",
+      "publisher": "横琴粤澳深度合作区发展改革和统计局",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:31+08:00",
+      "http_status_note": "curl HTTP 200（必须带末尾斜杠；同路径不带斜杠本轮被改写至 http 后返回 500，该失败请求不写入本条以外的来源）。页面确认设有“国民经济和社会发展”“普查数据”“主要经济指标”等栏目，页脚版权“版权所有 © 横琴粤澳深度合作区发展改革和统计局”。本轮静态 HTML 未抓到逐期经济运行简况正文或可再分发条款，故降为部分核实。"
+    },
+    {
+      "source_id": "SRC-20261126-0325",
+      "url": "https://www.hengqin.gov.cn/drs/zwgk/jcgk/zcwj/",
+      "title": "政策文件 - 横琴粤澳深度合作区发展改革和统计局",
+      "source_type": "official_website",
+      "publisher": "横琴粤澳深度合作区发展改革和统计局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:33+08:00",
+      "http_status_note": "curl HTTP 200。政策文件栏目可打开，列表含合作区建设总体方案、发展促进条例、货物及个人行李寄递物品税收政策、海关对合作区监管办法、市场准入特别措施、二线封关运行信用信息管理使用办法等条目。此为通关／产业政策一手目录，不是客流统计表。"
+    },
+    {
+      "source_id": "SRC-20261126-0326",
+      "url": "https://www.hengqin.gov.cn/drs/zwgk/xxgk/xxdt/content/post_3961661.html",
+      "title": "全新改版！横琴发改统计局官网焕新亮相",
+      "source_type": "official_news",
+      "publisher": "横琴粤澳深度合作区发展改革和统计局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:36+08:00",
+      "http_status_note": "curl HTTP 200。文称 2026 年 11 月 23 日新网站亮相，地址为 https://www.hengqin.gov.cn/drs/；说明机构改革后发改统计局挂牌，网站设政务公开、发展改革工作、统计工作等栏目，并定期发布经济运行简况（地区生产总值、规模以上工业增加值、固定资产投资、社会消费品零售总额等），同时归集“四新”产业与澳门元素相关数据。"
+    },
+    {
+      "source_id": "SRC-20261126-0327",
+      "url": "https://www.hengqin.gov.cn/drs/zwgk/xxgk/xxdt/content/post_3961407.html",
+      "title": "横琴粤澳深度合作区发展与展望2026",
+      "source_type": "official_news",
+      "publisher": "横琴粤澳深度合作区发展改革和统计局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:08:17+08:00",
+      "http_status_note": "curl HTTPS HTTP 200（同页 http 方案本轮 500，不另作来源）。发布日期 2026-11-23，来源为该局。正文称值合作区成立五周年编撰《横琴粤澳深度合作区发展与展望（2026）》，立足“澳门+横琴”定位，简略总结五年成果，重点梳理 2025 年 9 月至 2026 年 9 月工作成效。本轮打开的是介绍／发布页，未在该 HTML 中核到全书统计表。"
+    },
+    {
+      "source_id": "SRC-20261126-0328",
+      "url": "https://www.hengqin.gov.cn/stats2026/",
+      "title": "横琴发改统计局旧路径 /stats2026/",
+      "source_type": "official_website",
+      "publisher": "横琴粤澳深度合作区发展改革和统计局",
+      "verification_status": "INSUFFICIENT",
+      "http_status": 403,
+      "accessed_at": "2026-11-26T23:54:34+08:00",
+      "http_status_note": "curl HTTP 403，nginx 短页“403 Forbidden”。新站导航仍有指向 /stats2026/ 的链接，但本轮无法打开该旧路径正文，故标为不足；不以搜索引擎缓存或第三方转述补全其内容。"
+    },
+    {
+      "source_id": "SRC-20261126-0329",
+      "url": "https://www.safe.gov.cn/",
+      "title": "国家外汇管理局门户网站",
+      "source_type": "official_website",
+      "publisher": "国家外汇管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:41+08:00",
+      "http_status_note": "curl HTTP 200。官网可打开，页脚写“国家外汇管理局主办 版权所有 授权转载”，并给出网站标识码与备案号。政策法规、数据解读等栏目由此进入。"
+    },
+    {
+      "source_id": "SRC-20261126-0330",
+      "url": "https://www.safe.gov.cn/safe/zcfg/index.html",
+      "title": "政策法规_国家外汇管理局门户网站",
+      "source_type": "official_website",
+      "publisher": "国家外汇管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:59:01+08:00",
+      "http_status_note": "curl HTTP 200。政策法规列表可见多份跨境资金与便利化相关文件，包括 2026-08 前后由中国人民银行、国家外汇管理局联合发布的跨国公司本外币跨境资金集中运营业务通知，以及 2025-10-31《国家外汇管理局关于进一步便利外汇资金结算 支持外贸稳定发展的通知》等。更新为不定期公报，不是高频行情接口。"
+    },
+    {
+      "source_id": "SRC-20261126-0331",
+      "url": "https://www.safe.gov.cn/safe/2026/0814/27784.html",
+      "title": "中国人民银行 国家外汇管理局发布《关于跨国公司本外币跨境资金集中运营业务有关事宜的通知》",
+      "source_type": "official_news",
+      "publisher": "国家外汇管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:59:06+08:00",
+      "http_status_note": "curl HTTP 200。官方稿称 2026 年 8 月 14 日中国人民银行、国家外汇管理局联合发布该通知，自 2026 年 9 月 14 日起施行，在全国范围开展跨国公司本外币跨境资金集中运营业务；内容包括将试点推广至全国、自贸试验区内主办企业建池门槛可进一步降低、便利归集调拨、简化备案等。此为政策公报，只供核验条文。"
+    },
+    {
+      "source_id": "SRC-20261126-0332",
+      "url": "https://www.safe.gov.cn/safe/flsm/index.html",
+      "title": "法律声明_国家外汇管理局门户网站",
+      "source_type": "official_docs",
+      "publisher": "国家外汇管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:41+08:00",
+      "http_status_note": "curl HTTP 200。声明写明：凡未经特殊注明的资料版权均属国家外汇管理局；任何媒体、互联网站和商业机构不得利用本网内容进行商业性转载，也不得歪曲篡改；经许可的媒体、网站可作非商业性转载并注明“信息来源：国家外汇管理局网站”。该声明与页脚“授权转载”并用，须并列：转载并非无条件自由再分发，商业性转载被明确禁止。网站内容以原发布文件为准。"
+    },
+    {
+      "source_id": "SRC-20261126-0333",
+      "url": "https://www.safe.gov.cn/safe/gjsz/index.html",
+      "title": "国际收支_国家外汇管理局门户网站",
+      "source_type": "official_website",
+      "publisher": "国家外汇管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:03:14+08:00",
+      "http_status_note": "curl HTTP 200。国际收支栏目为官方统计发布入口，可进入中国国际收支平衡表等子页。本轮未在该页看到对外机器接口说明。"
+    },
+    {
+      "source_id": "SRC-20261126-0334",
+      "url": "https://www.safe.gov.cn/safe/zggjszphb/index.html",
+      "title": "中国国际收支平衡表_国家外汇管理局门户网站",
+      "source_type": "official_website",
+      "publisher": "国家外汇管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:03:16+08:00",
+      "http_status_note": "curl HTTP 200。页面列出“中国国际收支平衡表时间序列(BPM6)”，标注日期 2026-09-29，并另有 1982–2014 BPM5 序列（2015-06-30）。此为统计发布页，不是即时行情接口。"
+    },
+    {
+      "source_id": "SRC-20261126-0335",
+      "url": "https://www.safe.gov.cn/safe/2026/0113/27032.html",
+      "title": "国家外汇管理局公布2026年主要统计数据发布时间表",
+      "source_type": "official_news",
+      "publisher": "国家外汇管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:03:18+08:00",
+      "http_status_note": "curl HTTP 200。索引号 000014453-2026-00028，来源国家外汇管理局，发布日期 2026-01-13。正文称为方便社会公众获取国际收支及相关数据，公布该年度主要统计数据发布时间表，并附 PDF。"
+    },
+    {
+      "source_id": "SRC-20261126-0336",
+      "url": "https://www.safe.gov.cn/safe/file/file/20260113/3eae723de19f4c27a42cf1b6d73057c0.pdf",
+      "title": "2026年国家外汇管理局主要统计数据发布时间表（PDF）",
+      "source_type": "official_docs",
+      "publisher": "国家外汇管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:03:20+08:00",
+      "http_status_note": "curl HTTP 200，Content-Type application/pdf。表内列明计划发布日期与频率，例如：中国国际收支平衡表初步数、正式数及国际投资头寸、外债为季度；中国货物和服务贸易、银行结售汇、银行代客涉外收付款、中国外汇市场交易概况、官方储备资产、国际储备与外币流动性数据模板为月度；对外证券投资资产为半年度。脚注写明发布内容为统计指标上月或上季度数据，日期为计划日期，届时可能调整；并解释初步数与正式数口径。本轮不把表内日期当作交易日历。"
+    },
+    {
+      "source_id": "SRC-20261126-0337",
+      "url": "https://www.pbc.gov.cn/",
+      "title": "中国人民银行",
+      "source_type": "official_website",
+      "publisher": "中国人民银行",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:43+08:00",
+      "http_status_note": "curl HTTP 200。人民银行官网可打开。本轮确认其作为联合发文机关与独立官方站点存在，但不另设案例席位；跨境便利化公报与国际收支发布时间表以外汇局站点为核验主口。"
+    },
+    {
+      "source_id": "SRC-20261126-0338",
+      "url": "https://fred.stlouisfed.org/docs/api/fred/",
+      "title": "FRED® API（St. Louis Fed Web Services）",
+      "source_type": "official_docs",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "verification_status": "VERIFIED",
+      "http_status": null,
+      "accessed_at": "2026-11-26T23:55:40+08:00",
+      "http_status_note": "本机 curl 对该 URL：HTTP/2 出现 stream 未正常关闭（exit 92），改用 HTTP/1.1 则 40 秒超时、0 字节，故 http_status 记为 null。同日 WebFetch 成功取得正文：官方提供 FRED API Version 2 与 Version 1，文档列出 releases、series、series/observations、sources 等端点，并链向 API Keys 与错误说明。页面内容可复核，但与 curl 失败并存，已在此注明。"
+    },
+    {
+      "source_id": "SRC-20261126-0339",
+      "url": "https://fred.stlouisfed.org/docs/api/api_key.html",
+      "title": "API Keys, FRED API Version 1",
+      "source_type": "official_docs",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "verification_status": "VERIFIED",
+      "http_status": null,
+      "accessed_at": "2026-11-26T23:56:10+08:00",
+      "http_status_note": "curl 同样未能建立有效 HTTP 会话（HTTP/2 失败、HTTP/1.1 超时），http_status 为 null。WebFetch 取得正文：所有 Web 服务请求都需要 API key；须先登录 fredaccount.stlouisfed.org 才能申请或查看密钥；每个应用应使用独立密钥；示例 GET 将 api_key 作为查询参数，并声明示例字符串仅供演示。该页未写明申请密钥是否收费。"
+    },
+    {
+      "source_id": "SRC-20261126-0340",
+      "url": "https://fred.stlouisfed.org/docs/api/terms_of_use.html",
+      "title": "FRED® API Terms of Use",
+      "source_type": "official_docs",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "verification_status": "VERIFIED",
+      "http_status": null,
+      "accessed_at": "2026-11-26T23:56:20+08:00",
+      "http_status_note": "curl 未能建立有效会话，http_status 为 null；WebFetch 取得条款全文。使用 API 即同意条款；数据系列可能属第三方并受版权限制，圣路易斯联储提供接口并不构成第三方数据的使用许可，非个人使用前须自行联系数据所有者。条款还可被修改，并可终止访问。完整再分发规则以该页及所引用的 Legal Terms、Privacy Policy 为准。"
+    },
+    {
+      "source_id": "SRC-20261126-0341",
+      "url": "https://fred.stlouisfed.org/docs/api/fred/series_observations.html",
+      "title": "fred/series/observations 官方文档",
+      "source_type": "official_docs",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "verification_status": "VERIFIED",
+      "http_status": null,
+      "accessed_at": "2026-11-26T23:57:00+08:00",
+      "http_status_note": "WebFetch 取得文档（curl 对同域文档失败，见 0338）。官方示例为 HTTPS GET https://api.stlouisfed.org/fred/series/observations?series_id=...&api_key=...，file_type 可为 xml（默认）、json、xlsx 或 csv。文档明确示例密钥仅供演示，须使用已注册密钥。本轮不使用该示例字符串去拉取观测值。"
+    },
+    {
+      "source_id": "SRC-20261126-0342",
+      "url": "https://api.stlouisfed.org/fred/series?series_id=DFF&file_type=json",
+      "title": "FRED API 无密钥实测（官方错误响应）",
+      "source_type": "official_docs",
+      "publisher": "Federal Reserve Bank of St. Louis",
+      "verification_status": "VERIFIED",
+      "http_status": 400,
+      "accessed_at": "2026-11-26T23:58:51+08:00",
+      "http_status_note": "curl HTTP/1.1 HTTP 400，JSON：error_code=400，error_message 写明 Variable api_key is not set，并指向 https://fred.stlouisfed.org/docs/api/api_key.html。此为未注册、未使用密钥条件下的可复现官方拒绝，不是观测值成功返回。按规范，在未申请密钥前不把“已取到序列观测”标为已核实。"
+    },
+    {
+      "source_id": "SRC-20261126-0343",
+      "url": "https://www.hkma.gov.hk/eng",
+      "title": "Hong Kong Monetary Authority",
+      "source_type": "official_website",
+      "publisher": "香港金融管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:53+08:00",
+      "http_status_note": "curl HTTP 200（https://www.hkma.gov.hk/ 落地 /eng）。金管局官方网站可打开，开放 API 与使用条款由子站／专页提供。"
+    },
+    {
+      "source_id": "SRC-20261126-0344",
+      "url": "https://apidocs.hkma.gov.hk/",
+      "title": "HKMA API 文档站点首页",
+      "source_type": "official_docs",
+      "publisher": "香港金融管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:49+08:00",
+      "http_status_note": "curl HTTP 200。apidocs.hkma.gov.hk 为金管局开放 API 的官方文档站点，导览含 About HKMA's API、Documentation、API Data Enquiry。"
+    },
+    {
+      "source_id": "SRC-20261126-0345",
+      "url": "https://apidocs.hkma.gov.hk/documentation/",
+      "title": "Documentation – Hong Kong Monetary Authority",
+      "source_type": "official_docs",
+      "publisher": "香港金融管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:52+08:00",
+      "http_status_note": "curl HTTP 200。文档说明以 https://api.hkma.gov.hk/public/<api_url> 调用，并支持 pagesize（文档写明默认与上限等查询参数）、offset、fields、filter、日期范围与排序等。涵盖 Market Data & Statistics 等类别。本轮按文档示例在未注册情况下调用公开端点成功（见 0348、0349）。"
+    },
+    {
+      "source_id": "SRC-20261126-0346",
+      "url": "https://apidocs.hkma.gov.hk/abouthkmasapi/",
+      "title": "About HKMA's API",
+      "source_type": "official_docs",
+      "publisher": "香港金融管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:02:46+08:00",
+      "http_status_note": "curl 与 WebFetch 均取得正文。官方写明：使用该开放 API 无需申请、登记或认证，并且免费；约 180 套信息已通过 Open API 提供；用途受网站《Terms and Conditions of Use》约束。类别包括 Market Data & Statistics、Bank & SVF Related Information、Financial Market Infrastructure、Press Releases 等。页脚出现“© 2021 Hong Kong Monetary Authority . All rights reserved.”，与条款页并存，年份以各页原文并列。"
+    },
+    {
+      "source_id": "SRC-20261126-0347",
+      "url": "https://www.hkma.gov.hk/eng/other-information/terms-and-conditions-of-use/",
+      "title": "Hong Kong Monetary Authority - Terms and Conditions of Use",
+      "source_type": "official_docs",
+      "publisher": "香港金融管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:02:48+08:00",
+      "http_status_note": "curl HTTP 200，WebFetch 亦取得全文。条款将 API 定义为金管局在其网站提供的应用程序接口。默认情况下，除条款另有允许外，网站信息仅可出于非商业目的按原文展示、下载、复制和列印，并须准确再现、注明来源并承认金管局知识产权。额外 API 条款允许为商业或非商业目的开发软件、应用、网站、系统或服务，以检索和展示经 API 提供的信息，但仍须遵守上述注明来源、准确再现等条件，并不得干扰接口运行。英文版在冲突时作准。中文版同路径于 2026-11-27T00:03:02+08:00 亦 HTTP 200。"
+    },
+    {
+      "source_id": "SRC-20261126-0348",
+      "url": "https://api.hkma.gov.hk/public/market-data-and-statistics/daily-monetary-statistics/daily-figures-monetary-base?pagesize=2",
+      "title": "HKMA Open API：每日货币基础数字（公开实测）",
+      "source_type": "official_docs",
+      "publisher": "香港金融管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:58:52+08:00",
+      "http_status_note": "curl HTTP 200，Content-Type application/json。未提交密钥。header.success=true；本轮返回 2 条记录，end_of_date 最新为 2026-11-26，字段包括负债证明书、流通纸币硬币、总结余、未偿还外汇基金票据／债券及货币基础合计等。此为官方公开统计，不作交易指示。"
+    },
+    {
+      "source_id": "SRC-20261126-0349",
+      "url": "https://api.hkma.gov.hk/public/market-data-and-statistics/monthly-statistical-bulletin/financial/monetary-statistics?pagesize=2",
+      "title": "HKMA Open API：金融统计月报货币统计（公开实测）",
+      "source_type": "official_docs",
+      "publisher": "香港金融管理局",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:58:53+08:00",
+      "http_status_note": "curl HTTP 200，JSON，无需密钥。本轮返回 end_of_month=2026-10 与 2026-09 两条。可见字段包括货币基础分项、港元兑美元汇率、名义有效汇率指数、隔夜及三个月香港银行同业拆息、储蓄及三个月存款利率、三个月外汇基金票据收益率、十年期政府债券收益率、最优惠利率、贴现窗基本利率等；部分货币供应量字段在较新月份可能为 null。只记录接口提供这些公开指标，不对其用途作引申。"
+    },
+    {
+      "source_id": "SRC-20261126-0350",
+      "url": "https://www.iata.org/",
+      "title": "IATA — International Air Transport Association",
+      "source_type": "official_website",
+      "publisher": "International Air Transport Association",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:54:56+08:00",
+      "http_status_note": "curl HTTP 200。国际航空运输协会官网可打开，新闻稿、经济报告库与数据产品页均由此进入。"
+    },
+    {
+      "source_id": "SRC-20261126-0351",
+      "url": "https://www.iata.org/en/services/data/market-data/monthly-air-traffic-statistics/",
+      "title": "IATA - Monthly Air Traffic Statistics",
+      "source_type": "official_website",
+      "publisher": "International Air Transport Association",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:55:02+08:00",
+      "http_status_note": "curl HTTP 200。产品页将 Monthly Air Traffic Statistics 定义为订阅型数据服务，宣称覆盖全球定期航班交通，数据来自会员与非会员航空公司，提供 Excel 下载或交互式看板；更新可早至该月结束后 22 天；数据期自 2010 年起，另有 1990–2009 历史报告可选。列出按航线区域、完整方案、历史方案等套餐及“Buy online / SIGN UP TODAY / Request Demo”，但本轮页面未出现公开标价，故价格标为未公开。指标包括 RPK、ASK、PLF、CTK 等客货运输与运力度量。"
+    },
+    {
+      "source_id": "SRC-20261126-0352",
+      "url": "https://www.iata.org/en/publications/economics/economics-library/",
+      "title": "IATA - Economics Report Library",
+      "source_type": "official_website",
+      "publisher": "International Air Transport Association",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T23:55:03+08:00",
+      "http_status_note": "curl HTTP 200。经济报告库列出 Air Passenger Monthly Analysis、Air Cargo Monthly Analysis 等系列，以及区域简报、行业经济表现等分类。该库与付费的 Monthly Air Traffic Statistics 数据服务分列，是核验免费公开经济分析入口的官方页。"
+    },
+    {
+      "source_id": "SRC-20261126-0353",
+      "url": "https://www.iata.org/en/pressroom/2026-releases/10-30-air-passenger-falls-september/",
+      "title": "IATA 新闻稿：2026 年 9 月客运需求（2026-10-30）",
+      "source_type": "official_news",
+      "publisher": "International Air Transport Association",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:50+08:00",
+      "http_status_note": "curl HTTP 200。官方新闻稿页面可打开，标题为 Air Passenger Demand Falls 0.5% in September。此为面向公众的月度景气摘要，不是付费数据包，仅作公开景气摘要引用。"
+    },
+    {
+      "source_id": "SRC-20261126-0354",
+      "url": "https://www.iata.org/en/iata-repository/publications/economic-reports/air-passenger-market-analysis-august-2026/",
+      "title": "Air Passenger Market Analysis, August 2026（官方 PDF）",
+      "source_type": "official_docs",
+      "publisher": "International Air Transport Association",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:51+08:00",
+      "http_status_note": "curl HTTP 200，Content-Type application/pdf，约 225,101 字节，无需登录即下载。封面标题 Air Passenger Market Analysis，期次 August 2026，副题 Passenger Traffic Returns to Contraction in August。报告以 RPK、PLF、区域及国际／国内交通等公开分析指标陈述上月行业统计，并提及对后续月份座位运力的展望性描述。本轮将其作为可免费获取的官方月报，不把其中数字转写成市场指引。"
+    },
+    {
+      "source_id": "SRC-20261126-0355",
+      "url": "https://www.untourism.int/",
+      "title": "UN Tourism 官网",
+      "source_type": "official_website",
+      "publisher": "World Tourism Organization (UN Tourism)",
+      "verification_status": "INSUFFICIENT",
+      "http_status": 403,
+      "accessed_at": "2026-11-26T23:55:03+08:00",
+      "http_status_note": "curl HTTP 403，Cloudflare 挑战页（cf-mitigated: challenge，标题 Just a moment...）。随后 WebFetch 同样 403。https://www.unwto.org/ 本轮跟随后亦落地 untourism.int 并 403。因此本轮无法核对该主站正文、许可条款或看板入口的完整页面，只能确认门墙存在。"
+    },
+    {
+      "source_id": "SRC-20261126-0356",
+      "url": "https://www.untourism.int/tourism-data/un-tourism-tourism-dashboard",
+      "title": "UN Tourism Data Dashboard",
+      "source_type": "official_website",
+      "publisher": "World Tourism Organization (UN Tourism)",
+      "verification_status": "INSUFFICIENT",
+      "http_status": 403,
+      "accessed_at": "2026-11-26T23:55:04+08:00",
+      "http_status_note": "curl HTTP 403，同样为 Cloudflare 挑战页；WebFetch 亦 403。任务举例中的世界旅游组织数据看板本轮未能打开正文，故标为不足，不引用第三方对看板指标的转述作为已核实事实。"
+    },
+    {
+      "source_id": "SRC-20261126-0357",
+      "url": "https://wtr.untourism.int/",
+      "title": "World Tourism Report · UN Tourism",
+      "source_type": "official_website",
+      "publisher": "World Tourism Organization (UN Tourism)",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:55+08:00",
+      "http_status_note": "curl HTTP 200。官方 World Tourism Report 站点可打开，定位为将国家旅游政策、部门表现与全球前瞻纳入同一分析框架的旗舰报告。页面引用 UN Tourism Statistics Database、Market Intelligence Database 及基于国际劳工组织数据的计算，并注明 Data as of October 2026。页脚地址为 C/ Poeta Joan Maragall 42, 28020 Madrid, Spain，电邮 info@untourism.int，版权“© Copyrights UN Tourism 2026. All rights reserved.”，并有 Legal note 链接。本轮未打开主站法律说明全文（主站 403）。同域 /about、/en 本轮 404，不写入来源。"
+    },
+    {
+      "source_id": "SRC-20261126-0358",
+      "url": "https://data.imf.org/en",
+      "title": "IMF Data Home",
+      "source_type": "official_website",
+      "publisher": "International Monetary Fund",
+      "verification_status": "INSUFFICIENT",
+      "http_status": 403,
+      "accessed_at": "2026-11-26T23:55:04+08:00",
+      "http_status_note": "curl HTTP 403，Akamai 短页 Access Denied。随后 WebFetch 对该门户及时限内的 Resource-Pages/IMF-API 文档页均超时或无法取得正文。因此本轮不能把数据门户界面、注册门槛或官方 API 指南全文标为已核对，只记录门户门墙。"
+    },
+    {
+      "source_id": "SRC-20261126-0359",
+      "url": "https://www.imf.org/",
+      "title": "International Monetary Fund",
+      "source_type": "official_website",
+      "publisher": "International Monetary Fund",
+      "verification_status": "INSUFFICIENT",
+      "http_status": 403,
+      "accessed_at": "2026-11-26T23:55:04+08:00",
+      "http_status_note": "curl HTTP 403，Akamai Access Denied。本轮未能核对该主站导航或数据入口正文。"
+    },
+    {
+      "source_id": "SRC-20261126-0360",
+      "url": "https://api.imf.org/",
+      "title": "api.imf.org 根路径",
+      "source_type": "official_docs",
+      "publisher": "International Monetary Fund",
+      "verification_status": "INSUFFICIENT",
+      "http_status": 502,
+      "accessed_at": "2026-11-27T00:01:51+08:00",
+      "http_status_note": "curl HTTP 502，正文为 Microsoft-Azure-Application-Gateway/v2 的 Bad Gateway。根路径本轮不可用，不代表其下已实测的 SDMX 3.0 子路径同样失败。"
+    },
+    {
+      "source_id": "SRC-20261126-0361",
+      "url": "https://api.imf.org/external/sdmx/3.0/structure/dataflow/IMF.RES/WEO",
+      "title": "IMF SDMX 3.0：WEO dataflow 结构（公开实测）",
+      "source_type": "official_docs",
+      "publisher": "International Monetary Fund",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:01:53+08:00",
+      "http_status_note": "curl HTTP 200，JSON，未提交订阅密钥或登录。返回 agencyID=IMF.RES、id=WEO、name=World Economic Outlook (WEO)、version=9.0.0。英文描述写明 WEO 数据库在每年 1 月和 6 月开始的半年一度工作中生成，并形成 4 月与 9/10 月的 WEO 出版物，所选序列以数据库形式提供。meta.sender.id=IMF，meta.prepared=2026-11-26T16:01:54Z（即亚洲/上海 2026-11-27 00:01:54+08:00）。本轮未打开官方 API 指南页，故不声称已核对该门户是否另有密钥制度，只记录本端点无需密钥即返回结构。"
+    },
+    {
+      "source_id": "SRC-20261126-0362",
+      "url": "https://api.imf.org/external/sdmx/3.0/data/dataflow/IMF.RES/WEO/~/USA.NGDP_RPCH.A",
+      "title": "IMF SDMX 3.0：WEO 观测值公开实测（USA.NGDP_RPCH.A）",
+      "source_type": "official_docs",
+      "publisher": "International Monetary Fund",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-27T00:03:23+08:00",
+      "http_status_note": "curl HTTP 200，application/json，无密钥。返回 IMF.RES:WEO(9.0.0) 年频序列，INDICATOR=NGDP_RPCH，COUNTRY=USA，UNIT 为 PT；TIME_PERIOD 覆盖 1980 至 2031（WEO 含历史与前瞻年份，此处只记录接口形态，不摘录或解读具体数值）。系列属性 COUNTRY_UPDATE_DATE 出现为 9/30/2026。对 CHN.NGDP_RPCH.A 的对照请求于 2026-11-27T00:03:25+08:00 同样 HTTP 200，COUNTRY_UPDATE_DATE 为 9/29/2026。二者只用于证实公开端点可取得官方宏观序列，不作为任何买卖或预测依据。"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "CASE-20261126-0301",
+      "product_name": "澳门统计暨普查局统计网站与时间序列网页服务（旅游、会展及博彩）",
+      "operator_org": "澳门特别行政区政府统计暨普查局（Direcção dos Serviços de Estatística e Censos，DSEC；地址：澳门宋玉生广场411-417号皇朝广场17楼）",
+      "source_ids": [
+        "SRC-20261126-0301",
+        "SRC-20261126-0302",
+        "SRC-20261126-0303",
+        "SRC-20261126-0304",
+        "SRC-20261126-0305",
+        "SRC-20261126-0306",
+        "SRC-20261126-0307",
+        "SRC-20261126-0308",
+        "SRC-20261126-0309",
+        "SRC-20261126-0310",
+        "SRC-20261126-0311"
+      ],
+      "user_pain_and_scenario": "核心场景是需要可引用的澳门入境客流、酒店入住与会展活动官方口径，而不是转述或估算。DSEC 是澳门资料统计体系的主要统计编制机关，网站按“旅游、会展及博彩”分类发布，并提供时间序列网页服务。本轮在未提交密钥情况下，以 HTTP GET 取到关键指标清单及最新值：入境旅客 2026 年 10 月 3,823,243 人次；酒店业场所入住率 2026 年 9 月 88.0%；会议及展览活动 2026 年第三季 363 项；并可用 getIndicatorID／getIndicatorLatestNValues 取得如个人游内地入境旅客等细分序列（14168 号序列 2026 年 10 月为 1,561,281 人次）。资料公布时间表页面虽可打开，但默认显示“没有记录”，周期须以接口返回的 Monthly／Quarterly 及参考期为准。另有面向高校教研人员、需申请帐号的开放统计数据平台（©2019），与上述免密钥网页服务不是同一通道。",
+      "monetization_and_payer": "统计网站浏览与本轮实测的 TimeSeriesDatabase.asmx HTTP GET 均未要求付费或提交密钥。网络服务介绍页写明可把官方统计嵌入网页并同步更新，同时写“如需使用该服务，请联络我们或按此连结”，未列出资费。odweb 平台条款将使用权限于澳门注册高等教育机构教研人员，帐号有数量与一年期限限制。本轮未见面向公众的订阅报价；再分发许可未在已打开页面中单独写明，法例页确认其官方统计编制地位，但不能据此推断可任意商用转售。",
+      "product_and_ui_gene": "发布形态包括：中葡英网站分类浏览、时间序列资料库入口、可嵌入的网页服务（官方举例提到旅游局）、以及需申请的研究用平台。覆盖指标在关键指标接口中可核对到入境旅客及同期变动、不过夜与参团旅客、酒店住客与入住率、会展活动／会议／展览及会期、与会者和观众、旅客人均消费等，频率为月或季。查询页高度依赖前端脚本，不宜把空白时间表页误解为“本局已停止发布”。",
+      "tech_stack_and_dependencies": "未在官方材料中披露完整技术栈。可观察线索：站点为 Microsoft IIS／ASP.NET 风格；TimeSeriesDatabase.asmx 提供 SOAP 与 HTTP GET，WSDL 命名空间 http://www.dsec.gov.mo/，成功响应为 XML；本轮未使用密钥头。首页脚本含 ECharts。不得把上述观察写成已核实的全部依赖清单。",
+      "moat_and_growth": "壁垒是法定官方统计口径与连续序列，而不是产品获客。DSEC 作为 SIEM 主要编制机关，其入境旅客、会展与酒店指标构成澳门旅游经济的基准口径。更新机制以各指标 DataPeriod 及接口返回的最新参考期为准；时间表页本轮无可见排期，构成使用上的已知缺口。",
+      "local_arbitrage_edge": "可将 DSEC 关键指标与细分序列作为澳门文旅会展招商和客源结构的零幻觉基准：用月度入境旅客、个人游内地旅客、大湾区入境旅客（接口清单中有对应系列及 2017–2026 年可用期）回答“客从哪里来、规模多少”；用季度会展活动、会议、展览及会期回答“会展供给与参与规模”；用酒店入住率辅助住宿与接待能力判断；用人均消费辅助研学团预算的官方消费参照。限制：时间表页本轮无排期，存在发布滞后须以参考期核对（例如本轮核验日已是 11 月末，酒店入住率最新为 9 月、会展为第三季）；odweb 不能当公开接口；嵌入式网络服务页仍提示需联络；许可边界未在已打开页面完整展开。",
+      "domain_priority": "P3_FINANCE_MACRO"
+    },
+    {
+      "case_id": "CASE-20261126-0302",
+      "product_name": "澳门旅游数据+",
+      "operator_org": "澳门特别行政区政府旅游局（Direcção dos Serviços de Turismo；英文 Macao Government Tourism Office／MGTO。联系地址：澳门宋玉生广场335-341号获多利大厦12楼）",
+      "source_ids": [
+        "SRC-20261126-0312",
+        "SRC-20261126-0313",
+        "SRC-20261126-0314",
+        "SRC-20261126-0315"
+      ],
+      "user_pain_and_scenario": "在 DSEC 原始口径之外，业界还需要把入境、客源、区域热力与黄金周等指标做成可浏览的看板和报表。旅游局以“澳门旅游数据+”集中提供互动数据与旅游统计报表，政府入口 PS-1656 亦把该平台列为旅游统计资料查询渠道，并注明服务页最后更新于 2026-08-26 11:03。本轮无需登录即可打开平台首页并看到指标与报表目录；电邮订阅须填写工作性质、地区与订阅内容。macaotourism.gov.mo 与 dst.gov.mo 同为旅游局官方站点，前者偏访客宣传，后者偏政务，统计看板以数据+为准。",
+      "monetization_and_payer": "平台浏览本轮未见收费墙。电邮订阅为填写表格后的免费订阅通道，不是付费数据库。使用条款明确：内容只供个人或机构非商业用途；可在不改变形式的前提下下载、储存、显示、列印及复制，但必须注明澳门特别行政区政府旅游局为资料来源；未经许可不得翻印、编辑、发布、传送、上载或模仿全部或部分内容，也不授予标志或专利的使用权。版权页为 © 2026 旅游局。",
+      "product_and_ui_gene": "值得提取的发布基因：1）互动数据覆盖总入境、客源市场、留宿／不过夜、入境方式、逗留时间、酒店住客与入住率、个人游签注、黄金周；2）报表覆盖区域旅游数据、市场表现、综合指标、十大客源、酒店协会会员酒店入住率及房价、旅游业统计报告；3）另有内地旅客留宿热度等专题。界面是面向公众与业界的双语／四语看板，不是开放 API 控制台。本轮未在首页看到官方声明的机器接口。",
+      "tech_stack_and_dependencies": "未在官方材料中披露完整技术栈或公开 API。可观察线索：独立统计网站，提供电邮订阅表与多语切换。不得把“数据+”名称反推为某一可视化框架。",
+      "moat_and_growth": "壁垒来自旅游局对访澳旅游统计展示与传播的官方入口地位，以及把 DSEC 等来源加工为客源、区域与黄金周视图的连续性。它不是另立一套与 DSEC 竞争的法定统计编制权；条款把再利用限制在非商业与注明来源范围内。",
+      "local_arbitrage_edge": "适合作为澳门招商演示和客源研判的官方可视化层：用十大客源、个人游签注、留宿／不过夜结构回答“哪些市场在走、过夜与不过夜如何拆分”；用区域旅游数据与留宿热度辅助街区或场馆讲解；用黄金周报表服务节庆与研学档期对照。限制：条款不允许未经许可的商业转载或二次编辑传播；更新频率须按各报表页说明核对，本轮首页未给出统一的“全部指标每月某日更新”表述；不见公开 API，自动化抓取须另行评估条款与联络渠道。数值若与 DSEC 并读，应以法定统计机关口径为准并注明来源。",
+      "domain_priority": "P3_FINANCE_MACRO"
+    },
+    {
+      "case_id": "CASE-20261126-0303",
+      "product_name": "香港旅游发展局旅业网研究及统计库",
+      "operator_org": "香港旅游发展局（Hong Kong Tourism Board）",
+      "source_ids": [
+        "SRC-20261126-0316",
+        "SRC-20261126-0317",
+        "SRC-20261126-0318",
+        "SRC-20261126-0319",
+        "SRC-20261126-0320",
+        "SRC-20261126-0321"
+      ],
+      "user_pain_and_scenario": "研判粤港澳客源与会展招商时，需要与澳门并列的香港官方访港旅客、酒店与消费统计，而不是媒体摘引。旅发局在 PartnerNet 旅业网发布研究及统计：FAQ 写明 2002 年起报告可浏览，个人用户登记费用全免；月刊《访港旅客统计报告》与《酒店入住率报告》于次月最后一个工作天上载。本轮未登录即可看到最新统计发布日历（如 2026-10-30 发布 2026 年 9 月访港旅客人次）以及《访港旅客统计（月刊）》页，最新版本标注 2026 年 10 月，并列出可下载 XLS。FAQ 同时写明：没有按内地省、市划分的访港实际人数，年刊仅提供过夜内地旅客来源地估计百分比；消费见半年刊《与入境旅游相关的消费》。出版物目录另含会展奖励旅游统计等。",
+      "monetization_and_payer": "网上阅读 2002 年及以后报告，官方写明免费；个人用户登记费用全免。印刷或“按需求印刷”另循购物条款：该月刊页写明订购印刷版须额外缴付相当于刊物金额（HK$50 / US$7）的 50% 作为手续费，国际汇票另加 8 美元手续费；购物条款允许在合理通知后更改价格，且收妥付款后才送货。使用条款（页内注 2012 年 6 月更新）将资料限于个人及非商业用途，商业使用须书面同意，不得擅自转售或再分发。",
+      "product_and_ui_gene": "发布形态以旅业网登录区加可公开浏览的刊物目录、FAQ 与发布日历为主，提供 PDF／XLS 下载入口。覆盖访港人次（现按国籍／地区及交通工具，页内说明自 2024-10-16 起因取消抵港或离港申报表而不再按居住地统计）、酒店入住率与房租、消费模式、旅客特征，以及会展奖励旅游统计等。不是开放数据 API。",
+      "tech_stack_and_dependencies": "未在官方材料中披露完整技术栈或机器接口。可观察线索：PartnerNet 为多语网站，刊物以 XLS／可下载文档分发。本轮未核实未登录状态点击 XLS 是否直接取得文件。",
+      "moat_and_growth": "壁垒是香港入境旅游官方研究口径与长期月刊／年刊序列，以及与入境申报制度调整同步修订的统计说明。获客依靠业界注册与免费下载，印刷服务另收费。再利用受非商业条款约束，构成明确的传播边界。",
+      "local_arbitrage_edge": "可用于大湾区客源对照和跨境研学路线预算的香港一侧官方依据：以月刊访港人次与主要市场特征对照澳门 DSEC／数据+；以酒店入住率报告理解香港接待压力；以半年刊消费与年刊旅客特征辅助停留与开支假设。限制：内地客源不能下钻到省市实际人数；商业使用或再分发须取得书面同意；月刊上载滞后约一个月（次月最后工作日）；2024 年 10 月起口径改为按国籍／地区，跨期比较须读页内说明；本轮未完成登录后的下载实测。",
+      "domain_priority": "P3_FINANCE_MACRO"
+    },
+    {
+      "case_id": "CASE-20261126-0304",
+      "product_name": "横琴粤澳深度合作区发展改革和统计局官网（统计与政策发布口）",
+      "operator_org": "横琴粤澳深度合作区发展改革和统计局（Development, Reform and Statistics Bureau of Guangdong-Macao In-Depth Cooperation Zone in Hengqin；办公地址：广东省横琴粤澳深度合作区港澳大道868号市民服务中心1号楼5楼）",
+      "source_ids": [
+        "SRC-20261126-0322",
+        "SRC-20261126-0323",
+        "SRC-20261126-0324",
+        "SRC-20261126-0325",
+        "SRC-20261126-0326",
+        "SRC-20261126-0327",
+        "SRC-20261126-0328"
+      ],
+      "user_pain_and_scenario": "评估澳琴产业协同、通关政策与合作区对澳门经济适度多元的贡献时，需要合作区官方统计与政策原文，而不是新闻转写。该局新站于 2026-11-23 宣布改版，地址为 https://www.hengqin.gov.cn/drs/ ，本轮该域名路径 HTTP 200。改版稿称将定期发布经济运行简况（地区生产总值、规模以上工业增加值、固定资产投资、社会消费品零售总额等），并归集“四新”产业与澳门元素数据。政策文件栏目可打开总体方案、税收与海关监管、市场准入及二线封关信用信息办法等。同日发布的《发展与展望（2026）》介绍页说明该书覆盖 2025 年 9 月至 2026 年 9 月成效。但旧路径 /stats2026/ 本轮 403；首页所链“2026年1-7月经济运行简况”指向 /stats/ 下地址，本轮 404；统计数据栏目打开后静态页未见逐期简况正文。须把“新站已上线”与“部分旧统计链失效”并列。",
+      "monetization_and_payer": "本轮打开的新站页面均可免费浏览，未见注册墙或订阅报价。页脚版权为该局所有。已打开页面未写明数据再分发或商业转载许可，故许可边界标为未披露，不能假设可自由再分发。",
+      "product_and_ui_gene": "发布形态为政务网站：政策文件列表、信息动态、统计数据栏目（国民经济和社会发展、普查数据、主要经济指标）以及不定期工作报告式出版物介绍。覆盖通关与产业政策、合作区宏观经济运行与涉澳／澳门元素统计的官方叙述，但本轮未能打开完整的逐月简况表。不是机器可读 API。",
+      "tech_stack_and_dependencies": "未在官方材料中披露技术栈或公开 API。可观察线索：新站路径 /drs/ 与旧路径 /stats2026/、/stats/ 并存；缺末尾斜杠的统计页会被改写并在本轮失败。不得据此反推具体 CMS 名称以外的实现细节。",
+      "moat_and_growth": "作为合作区发改与统计机构，其独占性在于发布区内官方经济运行口径、涉澳统计制度进展以及封关和产业政策原文。连续性取决于改版后统计栏目是否把旧简况迁到新路径；就本轮实测，政策目录与展望介绍可核，部分统计深链不可核，更新机制尚不能按一张完整时间表来描述。",
+      "local_arbitrage_edge": "对澳门招商和跨境研学预算，应用点是政策与制度依据，而不是完整客流表：用税收、海关监管和二线封关办法回答“人员与货物进出合作区的官方规则”；用市场准入与总体方案回答产业落地边界；用《发展与展望（2026）》介绍及改版稿所列举的经济运行指标，跟踪合作区宏观与澳门元素叙事。限制：本轮未能打开 2026 年 1–7 月经济运行简况原文，不能引用其具体数值；旧站 403／404 意味着自动化采集须改盯 /drs/ 并复测；未见公开 API 与再分发条款；统计频率须待栏目补全后才能定为月或季。",
+      "domain_priority": "P3_FINANCE_MACRO"
+    },
+    {
+      "case_id": "CASE-20261126-0305",
+      "product_name": "国家外汇管理局官网：跨境便利化政策公报与国际收支等统计发布",
+      "operator_org": "国家外汇管理局（部分通知与中国人民银行联合发布；人民银行官网已核实存在，但不另占本批席位）",
+      "source_ids": [
+        "SRC-20261126-0329",
+        "SRC-20261126-0330",
+        "SRC-20261126-0331",
+        "SRC-20261126-0332",
+        "SRC-20261126-0333",
+        "SRC-20261126-0334",
+        "SRC-20261126-0335",
+        "SRC-20261126-0336",
+        "SRC-20261126-0337"
+      ],
+      "user_pain_and_scenario": "跨境招商、考察团结算与研学相关资金安排需要可核验的官方便利化政策与国际收支、结售汇等宏观发布日历，而不是即时汇价信号。本轮在外汇局官网核到政策法规栏目、2026-08-14 联合发布、2026-09-14 起施行的跨国公司本外币跨境资金集中运营业务通知，以及 2026-01-13 公布的《2026 年主要统计数据发布时间表》。平衡表栏目提供 BPM6 时间序列，页面标注 2026-09-29。人民银行官网同期 HTTP 200，且上述资金池通知为两部门联合发文，故人民银行不另设案例，只作为联合发文事实保留。",
+      "monetization_and_payer": "官网政策、数据解读与发布时间表 PDF 本轮均可免费打开，未见接口密钥要求。法律声明：未经特殊注明的资料版权属外汇局；不得进行商业性转载或歪曲篡改；经许可的媒体、网站可作非商业性转载并注明“信息来源：国家外汇管理局网站”。该表述与页脚“版权所有 授权转载”须并列，不能把页脚理解成无条件自由再分发。",
+      "product_and_ui_gene": "发布形态以政策公报网页、数据解读新闻、统计栏目及年度发布时间表 PDF 为主。统计覆盖国际收支平衡表（初步数／正式数，季度）、国际投资头寸与外债（季度）、货物和服务贸易以及银行结售汇、代客涉外收付款、外汇市场交易概况、官方储备资产等（多为月度），另有半年度对外证券投资资产。日历脚注强调日期为计划日期、可能调整，发布的是上月或上季度数据。不是外汇交易终端。",
+      "tech_stack_and_dependencies": "未在官方材料中披露公开 API 或完整技术栈。本轮取得的是 HTML 栏目与 PDF 时间表，未见无需审批的机器接口文档。",
+      "moat_and_growth": "独占性来自国家外汇管理与国际收支官方编制、发布权，以及与人民银行联合颁布的跨境资金便利化规则。更新机制按年度时间表的月度／季度／半年度节奏，属事后统计与不定期政策公报，不是逐笔或盘中更新。",
+      "local_arbitrage_edge": "为澳门及大湾区跨境招商、企业考察和研学相关资金合规提供政策与宏观统计日历：用便利化与资金集中运营通知理解全国（含自贸试验区门槛差异）的正式规则文本；用国际收支、货物和服务贸易、结售汇等发布日历判断“何时能引用最新官方统计”，而不是预测汇率走势。限制：法律声明禁止商业性转载；公报与统计均有时滞（上月或上季度）；本轮未见公开 API；人民银行侧的其他支付系统规则未在本席逐份核验，引用联合发文须同时保留两部门名称。",
+      "domain_priority": "P3_FINANCE_MACRO"
+    },
+    {
+      "case_id": "CASE-20261126-0306",
+      "product_name": "FRED®（Federal Reserve Economic Data）及其公开 API",
+      "operator_org": "Federal Reserve Bank of St. Louis（圣路易斯联邦储备银行）",
+      "source_ids": [
+        "SRC-20261126-0338",
+        "SRC-20261126-0339",
+        "SRC-20261126-0340",
+        "SRC-20261126-0341",
+        "SRC-20261126-0342"
+      ],
+      "user_pain_and_scenario": "跨境研学与招商材料需要可复核的国际宏观利率、物价和汇率等公开序列出处，而不是截图传闻。FRED 官方 API 文档确认可通过 api.stlouisfed.org 按系列检索观测值，格式可为 XML、JSON、CSV 或 XLSX。文档与本轮无密钥实测一致：所有请求必须带 api_key，密钥须登录 fredaccount.stlouisfed.org 申请；无密钥调用 /fred/series 返回 HTTP 400 并提示 Variable api_key is not set。本轮未注册帐户，故未取得任何观测值。另：本机 curl 访问 FRED 网站与文档为 HTTP/2 失败或 HTTP/1.1 超时，文档正文由 WebFetch 取得，须并列记录。",
+      "monetization_and_payer": "API 文档要求先建立用户帐户再申请密钥；申请页未写明收费，本轮因此不声称“已核实免费”，只记录“须注册／登录后申请密钥，未见公开标价”。API 条款提醒：部分序列版权属于第三方，接口访问不等于获得再分发或非个人使用许可。",
+      "product_and_ui_gene": "FRED 是大型宏观序列库与图表网站，API 按 release、series、observations、sources 等资源组织，并可配合 ALFRED 修订历史。各序列自身有不同频率与来源，不能把 FRED 写成单一“每日利率公报”。本轮因未持有密钥，不以网站搜索结果代替已核实的观测值。",
+      "tech_stack_and_dependencies": "官方文档规定 HTTPS GET，查询参数包括 api_key、series_id、file_type 等；成功与错误响应可为 XML 或 JSON。未在官方材料中披露服务器内部技术栈。本轮对网站的 curl 失败与对 api.stlouisfed.org 的 400 响应并存。",
+      "moat_and_growth": "壁垒是把多国官方与研究机构序列集中为可引用、可程序化读取的公共数据基础设施，并保留修订历史。更新频率随所引用的原始系列而定，而不是 FRED 自有的单一刊期。第三方版权构成再利用边界。",
+      "local_arbitrage_edge": "在完成官方规定的帐户与密钥申请、并遵守各序列版权之后，可作为国际宏观背景的只读出处，为澳门招商材料或研学预算提供可核验的公开利率、物价或汇率序列来源说明。限制：本轮未申请密钥，不能声称已接通观测值；curl 访问站点不稳定；不得把接口或任何序列读数写成买卖或择时建议；第三方序列须按条款另行取得许可。",
+      "domain_priority": "P3_FINANCE_MACRO"
+    },
+    {
+      "case_id": "CASE-20261126-0307",
+      "product_name": "香港金融管理局开放 API 与官方统计发布",
+      "operator_org": "香港金融管理局（Hong Kong Monetary Authority，HKMA）",
+      "source_ids": [
+        "SRC-20261126-0343",
+        "SRC-20261126-0344",
+        "SRC-20261126-0345",
+        "SRC-20261126-0346",
+        "SRC-20261126-0347",
+        "SRC-20261126-0348",
+        "SRC-20261126-0349"
+      ],
+      "user_pain_and_scenario": "需要与港澳跨境支付、港币资金环境相关的官方公开利率与汇率统计，且最好能程序化读取。金管局 About 页写明开放 API 无需申请、登记或认证，并且免费，约 180 套信息可取，但须遵守使用条款。本轮对 https://api.hkma.gov.hk/public/ 下每日货币基础与金融统计月报货币统计两个端点未提交密钥即 HTTP 200：前者最新 end_of_date 为 2026-11-26；后者最新 end_of_month 为 2026-10，字段包括港元兑美元汇率、名义有效汇率指数、隔夜及三个月银行同业拆息、存款利率、外汇基金票据与政府债券收益率、最优惠利率与贴现窗基本利率等。",
+      "monetization_and_payer": "官方明确免费且无需登记。条款允许为商业或非商业目的开发应用，以检索和展示 API 信息，但须准确再现、注明金管局来源并承认其知识产权，且不得干扰服务；网站信息的默认许可在非 API 情形下以非商业使用为主。页脚可见 “© 2021 Hong Kong Monetary Authority”，与现行条款页并存。",
+      "product_and_ui_gene": "形态为官方网站加 Open API 文档、查询说明与 JSON 接口，覆盖市场数据与统计、银行及储值支付工具资讯、金融基础设施、新闻稿等。货币统计同时有日度与月度系列，部分货币供应量字段在较新月份可能为空，须按返回记录解读，不能补值。",
+      "tech_stack_and_dependencies": "官方 base URL 为 https://api.hkma.gov.hk/public/，文档说明查询参数含 pagesize、offset、fields、filter 与日期范围等。本轮响应为 JSON，无需密钥头。未在官方材料中披露内部技术栈。",
+      "moat_and_growth": "作为香港金融管理当局，其货币基础、港元汇率与基准利率统计具有官方口径独占性。更新机制按系列分别为每日或每月；本轮可见日度系列更新至核验当日，月度系列更新至上月。条款保留修改、中止提供接口的权利。",
+      "local_arbitrage_edge": "可为跨境研学预算和招商材料提供可核验的港币汇率与利率环境出处：引用官方港元兑美元汇率、同业拆息和货币基础统计作为背景说明，并与澳门机构的结算安排对照。限制：这些是事后公布的统计或日终数字，不是交易执行价；条款要求注明来源并准确再现；不得把拆息或汇率读数转写成兑换或资金调度指引。",
+      "domain_priority": "P3_FINANCE_MACRO"
+    },
+    {
+      "case_id": "CASE-20261126-0308",
+      "product_name": "IATA 航空客运与货运市场统计及公开经济分析",
+      "operator_org": "International Air Transport Association（国际航空运输协会）",
+      "source_ids": [
+        "SRC-20261126-0350",
+        "SRC-20261126-0351",
+        "SRC-20261126-0352",
+        "SRC-20261126-0353",
+        "SRC-20261126-0354"
+      ],
+      "user_pain_and_scenario": "评估亚太及全球航空通达与旅游景气、为考察团或会奖线路做交通背景时，需要协会官方客运／货运统计，而不是航司营销材料。IATA 同时提供两类形态：1）Monthly Air Traffic Statistics，官方定位为订阅数据服务，含 Excel 或交互看板，数据来自会员与非会员，更新可早至月末后 22 天，完整方案与历史包在产品页列出但未标价；2）可免费取得的 Economics 月报 PDF 与新闻稿，本轮成功下载 Air Passenger Market Analysis（2026 年 8 月）并打开 2026-10-30 关于 9 月客运需求的新闻稿页。按任务要求保留该标的，并列免费公开部分与付费墙。",
+      "monetization_and_payer": "完整月度交通统计为订阅产品，页面提供购买、注册与演示入口，但本轮未出现公开价格，故报价标为不足，不以第三方价目补全。Air Passenger Market Analysis 月报 PDF 与新闻稿本轮无需登录即可获取，未见另计费提示。许可与转载条款未在本轮已打开的产品页中完整展开，标为未披露。",
+      "product_and_ui_gene": "付费侧是按地区、承运人、舱位与航线区域切分的客货运交通与运力统计（RPK、ASK、PLF、CTK 等），带交互看板与 Excel。免费侧是面向公众的月度市场分析报告与新闻稿，提供行业层面的景气综述。二者不要混称为同一完全开放数据库。",
+      "tech_stack_and_dependencies": "未在官方材料中披露完整技术栈。可观察线索：订阅产品声明提供 Excel 与看板；公开月报以 PDF 分发；网站经 Cloudflare。本轮未见无需订阅的机器接口。",
+      "moat_and_growth": "壁垒来自协会向航空公司直接采集、并号称覆盖全球定期航班实际运输（而非仅时刻表）的行业统计权。免费月报与新闻稿承担公开传播，细粒度航空公司与航线数据留在订阅墙内。更新上，订阅页称可早至月末后 22 天；公开分析与新闻稿则按月发布，存在约一个月的公开滞后期。",
+      "local_arbitrage_edge": "免费月报与新闻稿可为澳门会展招商和跨境研学交通预算提供可引用的全球及区域航空客运景气背景，例如行业客运周转与载客率的官方综述，用于说明“国际航空出行环境如何”，而不是对票价或行程作出市场性判断。若需要航空公司或航线级明细，须走官方订阅并先取得公开报价或询价记录。限制：本轮无公开价；转载许可未核完；不得把报告中的展望性运力表述写成行动指引。",
+      "domain_priority": "P3_FINANCE_MACRO"
+    },
+    {
+      "case_id": "CASE-20261126-0309",
+      "product_name": "UN Tourism（世界旅游组织）数据看板与世界旅游报告官方发布",
+      "operator_org": "World Tourism Organization（UN Tourism；页脚地址：C/ Poeta Joan Maragall 42, 28020 Madrid, Spain）",
+      "source_ids": [
+        "SRC-20261126-0355",
+        "SRC-20261126-0356",
+        "SRC-20261126-0357"
+      ],
+      "user_pain_and_scenario": "需要全球及区域旅游到达、收入与宏观贡献的国际组织官方口径，以便把澳门客源放在国际背景下。任务举例中的 UN Tourism Data Dashboard 本轮 curl 与 WebFetch 均为 Cloudflare 403，主站 www.untourism.int 及旧域 www.unwto.org 同样 403，故看板正文、更新频率与再利用条款无法在本轮核对。与此同时，官方 World Tourism Report 站点 https://wtr.untourism.int/ 返回 200，说明该组织旗舰报告可打开，并写明数据截至 2026 年 10 月、来源包括 UN Tourism Statistics Database 与 Market Intelligence Database。因此保留该标的，但对“看板可用”降权。",
+      "monetization_and_payer": "本轮成功打开的报告站点可免费浏览，未见付费墙。主站与看板因 403 未能核对其是否另有会员库或付费数据产品。版权页脚为 © Copyrights UN Tourism 2026. All rights reserved.，并指向 Legal note；因主站未能打开，完整再分发规则标为未在本轮核完。",
+      "product_and_ui_gene": "已核实形态是旗舰报告网站，将国家旅游政策、部门表现与前瞻分析放在同一框架，并展示基于统计库的全球旅游宏观贡献表述。计划中的数据看板因门墙未能核验其交互指标清单，不能把第三方对看板功能的介绍当作本轮已核实事实。",
+      "tech_stack_and_dependencies": "未在官方材料中披露公开 API 或技术栈。主站受 Cloudflare 挑战保护；报告站点在本轮可直接读取 HTML。",
+      "moat_and_growth": "作为联合国系统旅游专门机构，其统计库与世界旅游报告构成国际旅游官方口径的主要国际来源之一。连续性取决于统计库与报告更新（本轮报告站注明数据截至 2026 年 10 月）；但看板本轮不可达，影响把该源当作稳定自动化输入的评估。",
+      "local_arbitrage_edge": "在看板未能打开前，应以已打开的世界旅游报告及其中注明的官方统计库出处，为澳门招商材料提供全球旅游到达、收入与就业贡献的国际组织背景，避免使用非官方转载数字。限制：本轮不能核验看板是否免费、是否提供经济体级月度到达序列或 API；完整法律说明未打开；报告数字有滞后（注明截至 2026 年 10 月）；不得把报告中的前瞻章节写成市场交易建议。",
+      "domain_priority": "P3_FINANCE_MACRO"
+    },
+    {
+      "case_id": "CASE-20261126-0310",
+      "product_name": "国际货币基金组织 WEO 等宏观数据库及 SDMX 公开接口",
+      "operator_org": "International Monetary Fund（国际货币基金组织）",
+      "source_ids": [
+        "SRC-20261126-0358",
+        "SRC-20261126-0359",
+        "SRC-20261126-0360",
+        "SRC-20261126-0361",
+        "SRC-20261126-0362"
+      ],
+      "user_pain_and_scenario": "跨境研学预算和招商宏观背景需要可程序化核验的国际组织宏观数据库，而不是被转发的预测截图。IMF 数据门户 data.imf.org 与 www.imf.org 本轮 curl 为 Akamai 403，WebFetch 未能取得门户或 API 指南正文；api.imf.org 根路径本轮 502。与此同时，公开 SDMX 3.0 路径可在无密钥条件下返回 200：结构端点给出 IMF.RES:WEO(9.0.0)，并写明 WEO 数据库随每年 1 月与 6 月开始的半年工作生成，形成 4 月及 9/10 月出版物；数据端点返回年频 NGDP_RPCH 序列，时间覆盖含历史与前瞻年份，USA／CHN 样本的 COUNTRY_UPDATE_DATE 分别为 2026-09-30 与 2026-09-29。须并列“门户门墙”与“接口可测”。",
+      "monetization_and_payer": "本轮对已测 SDMX 3.0 结构与数据端点未遇到登录或密钥要求，也未见到价表。由于官方 API 指南页未能打开，不能断言门户的其他数据集或下载工具同样免费、或同样不需要注册。再利用许可未在本轮核到原文。",
+      "product_and_ui_gene": "已核实形态是 SDMX 3.0 REST 结构与数据接口，当前核到的数据流为 World Economic Outlook（WEO）。WEO 以经济体、指标、频率组织，含官方发布的历史与前瞻年份，属定期出版物配套数据库，不是高频市场接口。数据门户界面本身本轮不可见。",
+      "tech_stack_and_dependencies": "可观察线索：base 路径 https://api.imf.org/external/sdmx/3.0/ ，结构请求返回 JSON，数据请求返回 application/json；根路径本轮经 Azure Application Gateway 报 502。未打开官方 API 指南，故不补充未经核验的订阅密钥头或 Swagger 细节。内部技术栈未在官方材料中披露。",
+      "moat_and_growth": "壁垒是基金组织对成员国宏观预测与历史序列的官方编制和发布权，WEO 按 4 月与 9/10 月出版节奏更新所选序列。门户不可达会增加人工查询成本，但不否定已测接口的存在。前瞻年份是出版物方法的一部分，不应被当作即时预测信号使用。",
+      "local_arbitrage_edge": "在只读前提下，可用已测通的 WEO SDMX 端点为澳门招商或研学预算提供可复核的国际宏观背景出处（例如引用官方数据库中的经济增长率等指标及其发布期），并注明取自 IMF WEO 及 COUNTRY_UPDATE_DATE。限制：数据门户与 API 文档本轮未打开；根路径 502 说明可用性并不均匀；序列包含前瞻年份，只能作为官方出版物内容引用，不得改写成对汇率或资产价格的指引；许可与是否另有注册门槛仍待门户恢复后补核。",
+      "domain_priority": "P3_FINANCE_MACRO"
+    }
+  ],
+  "opportunities": [
+    {
+      "opportunity_id": "OPP-20261126-0301",
+      "case_id": "CASE-20261126-0301",
+      "statement": "把 DSEC 免密钥时间序列网页服务纳入澳门文旅会展情报只读层，以入境旅客、会展活动与酒店入住率等官方关键指标核对客源规模和会展供给；同时盯住资料公布时间表页“没有记录”与网络服务“请联络”这两处限制，不把 odweb 研究平台当成公开接口。",
+      "commercial_score": 88,
+      "evidence_confidence": "A",
+      "route": "R3_INTEL_PRODUCT"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0302",
+      "case_id": "CASE-20261126-0302",
+      "statement": "用澳门旅游数据+的客源、个人游、区域与黄金周官方看板，为招商演示和研学档期提供可视化依据；遵守非商业与注明来源条款，不以该平台替代 DSEC 法定口径，也不假设存在未公布的开放 API。",
+      "commercial_score": 84,
+      "evidence_confidence": "A",
+      "route": "R3_INTEL_PRODUCT"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0303",
+      "case_id": "CASE-20261126-0303",
+      "statement": "以旅发局旅业网免费月刊与发布日历建立香港一侧客源与酒店官方对照，服务大湾区招商和跨境研学预算；商业再利用须按条款事先取得书面同意，并注明 2024 年 10 月起按国籍／地区统计的口径变化。",
+      "commercial_score": 80,
+      "evidence_confidence": "A",
+      "route": "R3_INTEL_PRODUCT"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0304",
+      "case_id": "CASE-20261126-0304",
+      "statement": "将横琴发改统计局新站的政策文件与《发展与展望（2026）》介绍作为澳琴通关和产业政策依据，同时把旧路径 403／经济运行简况链接 404 列入持续盯梢，待统计栏目迁完后再引用运行数据原文，避免使用失效链接中的数字。",
+      "commercial_score": 70,
+      "evidence_confidence": "B",
+      "route": "R4_ARCHIVE_WATCH"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0305",
+      "case_id": "CASE-20261126-0305",
+      "statement": "以外汇局便利化公报和 2026 年统计发布时间表，为跨境招商与考察结算提供可核验的政策文本和宏观统计日历；遵守禁止商业性转载的法律声明，不把国际收支或结售汇统计解读为汇价走势判断。",
+      "commercial_score": 83,
+      "evidence_confidence": "A",
+      "route": "R3_INTEL_PRODUCT"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0306",
+      "case_id": "CASE-20261126-0306",
+      "statement": "若后续需要国际宏观序列出处，应按 FRED 文档登记并申请密钥后再做只读引用，并遵守第三方序列版权；本轮仅核实“无密钥会被官方拒绝”以及文档端点形态，不把未取到的观测值写入产品，也不对任何序列给出行动指引。",
+      "commercial_score": 66,
+      "evidence_confidence": "B",
+      "route": "R4_ARCHIVE_WATCH"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0307",
+      "case_id": "CASE-20261126-0307",
+      "statement": "直接接入金管局免费、免登记的公开 JSON 接口，引用港元汇率、同业拆息与货币基础等官方统计，作为跨境研学预算和招商材料的港澳金融环境依据；按条款注明来源并准确再现，不将其当作即时成交价或资金调度依据。",
+      "commercial_score": 86,
+      "evidence_confidence": "A",
+      "route": "R3_INTEL_PRODUCT"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0308",
+      "case_id": "CASE-20261126-0308",
+      "statement": "先以 IATA 可免费下载的客运市场分析月报和新闻稿，为会展招商与研学交通背景提供官方航空景气综述；细粒度数据包因公开页未列价格，只记录为须询价的订阅选项，不把报告中的展望写成票价或舱位安排指引。",
+      "commercial_score": 73,
+      "evidence_confidence": "B",
+      "route": "R3_INTEL_PRODUCT"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0309",
+      "case_id": "CASE-20261126-0309",
+      "statement": "在数据看板持续 403 期间，以已打开的世界旅游报告站点引用国际组织官方旅游宏观背景，并持续复测主站与看板门墙；未打开前不假设看板有免费 API 或经济体月度到达序列。",
+      "commercial_score": 64,
+      "evidence_confidence": "B",
+      "route": "R4_ARCHIVE_WATCH"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0310",
+      "case_id": "CASE-20261126-0310",
+      "statement": "用本轮已测通、无需密钥的 IMF SDMX 3.0 WEO 端点，为招商或研学预算提供可复核的国际宏观出版物数据库出处，并注明发布期；门户 403 与根路径 502 须一并披露，且不得把含前瞻年份的序列改写成对价格或资金安排的指引。",
+      "commercial_score": 78,
+      "evidence_confidence": "B",
+      "route": "R3_INTEL_PRODUCT"
+    }
+  ]
+}

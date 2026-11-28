@@ -1,0 +1,1112 @@
+{
+  "meta": {
+    "task_id": "GIIE-TASK-20261126-A",
+    "generated_at": "2026-11-26T21:57:22+08:00",
+    "contract_source": "user_task_instruction_only; named file “GIIE V2.0 数据契约” was not found in kdae-vault, Ding-Decision-OS, prior chat transcripts, or a targeted public web search (search results pointed only to an unrelated Taiwan tourism data standard). Schema therefore follows the user instruction in this task, plus the field names listed in meta.assumptions.",
+    "assumptions": [
+      "五级成熟度枚举在契约原文未找到时，按任务书约定使用：VERIFIED（一手页面打开且关键事实可在该页核对）、PARTIALLY_VERIFIED（一手页面可打开但部分字段靠其他可靠来源或页面信息不完整而需降权）、CORROBORATED（无一手页、但≥2 个独立可靠来源相互印证；本文件未使用该档作为主结论来源）、INSUFFICIENT（来源不足、403/正文缺失或关键商务条款无法复核）、UNVERIFIED（仅有声称、未能打开或无法核对；本文件未将任何写入案例的核心事实单独标为该档）。",
+      "sources[] 字段名为推断字段，因契约原文未给出完整 Schema：source_id, url, title, source_type, publisher, verification_status, http_status, accessed_at, http_status_note（可选）。http_status 为整数或在未能建立 HTTP 会话时为 null。",
+      "cases[] 严格包含用户点名的 8 组业务/技术字段（product_name 与 operator_org 分列）；额外仅增加 source_ids 以便追溯。",
+      "opportunities[] 字段名为推断字段：opportunity_id, case_id, statement, commercial_score, evidence_confidence, route。每个 case 对应恰好 1 条 opportunity。",
+      "卢浮宫巴黎官方支持页已声明不再提供参观 App，故未收入；未将已停用或仅有新闻、无在架产品页的项目写入 15 案。",
+      "技术栈凡官方未公布者，一律写“未在官方材料中披露”，仅补充可观察线索，不以 Flutter 案例页或包名反推为已核实事实。",
+      "所有媒体/页面日期若未标注时区，按来源页公历日期引用；凡 Apple/商店 API 返回的 Zulu 时间，均已换算为 Asia/Shanghai 后写入注释。"
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "SRC-20261126-0001",
+      "url": "https://disneyworld.disney.go.com/guest-services/my-disney-experience/mobile-apps/",
+      "title": "My Disney Experience Mobile App | Walt Disney World Resort",
+      "source_type": "official_website",
+      "publisher": "Walt Disney World Resort",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "curl HTTP 200；页面可核对规划、MagicMobile、移动点餐、园内导览、Memory Maker、酒店入住与开门等功能说明。"
+    },
+    {
+      "source_id": "SRC-20261126-0002",
+      "url": "https://apps.apple.com/us/app/my-disney-experience/id547436543",
+      "title": "My Disney Experience — Apple App Store",
+      "source_type": "app_store",
+      "publisher": "Disney Electronic Content, Inc.",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "网页 HTTP 200，但本机打开时标题曾落到通用 App Store Today 壳页；应用元数据与简介由 Apple iTunes Lookup API（id=547436543，HTTP 200）核对。最新版本 8.26.1，发布时刻 2026-11-04T22:00:11Z，合北京时间 2026-11-05 06:00:11（Asia/Shanghai）。"
+    },
+    {
+      "source_id": "SRC-20261126-0003",
+      "url": "https://play.google.com/store/apps/details?id=com.disney.wdw.android&hl=en_US",
+      "title": "My Disney Experience — Google Play",
+      "source_type": "play_store",
+      "publisher": "Disney",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。Play 页面显示 2026-11-03 更新（页面未给时区，按页面公历日期引用）。"
+    },
+    {
+      "source_id": "SRC-20261126-0004",
+      "url": "https://itunes.apple.com/lookup?id=547436543&country=us",
+      "title": "Apple iTunes Lookup API: My Disney Experience",
+      "source_type": "official_store_api",
+      "publisher": "Apple",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "Apple 官方 Lookup API，HTTP 200，返回 trackName、开发者、免费、功能简介、GPS/beacon 说明摘要。"
+    },
+    {
+      "source_id": "SRC-20261126-0005",
+      "url": "https://apps.apple.com/us/app/disneyland-paris/id396908589",
+      "title": "Disneyland® Paris — Apple App Store",
+      "source_type": "app_store",
+      "publisher": "Euro Disney Associes SCA",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200；元数据以 iTunes Lookup（id=396908589，HTTP 200）为准。版本 7.17.1，发布 2026-10-12T08:06:55Z，合北京时间 2026-10-12 16:06:55（Asia/Shanghai）。"
+    },
+    {
+      "source_id": "SRC-20261126-0006",
+      "url": "https://play.google.com/store/apps/details?id=fr.disneylandparis.android&hl=en",
+      "title": "Disneyland® Paris — Google Play",
+      "source_type": "play_store",
+      "publisher": "Disneyland Paris / EURO DISNEY ASSOCIES SAS",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。页面显示 2026-11-20 更新（按页面公历日期引用）；可核对购票、等候时间、互动地图、Premier Access、点餐与无障碍说明。"
+    },
+    {
+      "source_id": "SRC-20261126-0007",
+      "url": "https://itunes.apple.com/lookup?id=396908589&country=us",
+      "title": "Apple iTunes Lookup API: Disneyland Paris",
+      "source_type": "official_store_api",
+      "publisher": "Apple",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00"
+    },
+    {
+      "source_id": "SRC-20261126-0008",
+      "url": "https://news.disneylandparis.com/en/mobile-check-in-digital-magic-pass-and-digital-key-new-services-offered-in-the-disneyland-paris-mobile-application-for-disney-hotel-residents/",
+      "title": "Mobile check-in, Digital Magic Pass and Digital key — Disneyland Paris News",
+      "source_type": "official_news",
+      "publisher": "Disneyland Paris",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "官方新闻页 HTTP 200。页面标注日期 28 May 2024（来源未给时区，按页面公历日期引用）。说明部分酒店提供移动入住、Digital MagicPass、数字钥匙（需蓝牙；Android 需定位）。"
+    },
+    {
+      "source_id": "SRC-20261126-0009",
+      "url": "https://news.disneylandparis.com/en/a-look-back-at-the-recent-enhancements-of-the-disneyland-paris-mobile-app/",
+      "title": "A look back at the recent enhancements of the Disneyland Paris mobile app",
+      "source_type": "official_news",
+      "publisher": "Disneyland Paris",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "官方新闻 HTTP 200，但标注日期为 8 September 2020，只能作历史功能背景，不能单独代表 2026 年产品范围。"
+    },
+    {
+      "source_id": "SRC-20261126-0010",
+      "url": "https://www.tokyodisneyresort.jp/en/tdr/app.html",
+      "title": "[Official] Tokyo Disney Resort App (Official App)",
+      "source_type": "official_website",
+      "publisher": "Oriental Land Co., Ltd. / Tokyo Disney Resort",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机 curl 读取超时；WebFetch 成功取得正文（按成功抓取计为可访问）。页面确认购票、预约、等候时间、当前位置、GPS、MyDisney 登录、Premier Access、Standby Pass、Mobile Order 等。"
+    },
+    {
+      "source_id": "SRC-20261126-0011",
+      "url": "https://play.google.com/store/apps/details?id=jp.tokyodisneyresort.portalapp",
+      "title": "Tokyo Disney Resort App — Google Play",
+      "source_type": "play_store",
+      "publisher": "Oriental Land Co., Ltd.",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。"
+    },
+    {
+      "source_id": "SRC-20261126-0012",
+      "url": "https://itunes.apple.com/lookup?id=1313147771&country=us",
+      "title": "Apple iTunes Lookup API: Tokyo Disney Resort App",
+      "source_type": "official_store_api",
+      "publisher": "Apple / Oriental Land Co., Ltd.",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。版本 3.12.6，发布 2026-11-17T01:04:03Z，合北京时间 2026-11-17 09:04:03（Asia/Shanghai）。开发者 Oriental Land Co., Ltd.；免费；语言 EN/JA。对应 App Store 页面 https://apps.apple.com/us/app/tokyo-disney-resort-app/id1313147771"
+    },
+    {
+      "source_id": "SRC-20261126-0013",
+      "url": "https://faq-en.tokyodisneyresort.jp/answer/680ba04871b483fd12254fb5/",
+      "title": "Official FAQ: login/new user on the Tokyo Disney Resort App",
+      "source_type": "official_docs",
+      "publisher": "Tokyo Disney Resort",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": null,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本任务中未对该 FAQ URL 做 HTTP 实测；登录与免登录功能边界以官网 app 页及商店简介为据。此条仅作补充线索，不单独支撑关键事实。"
+    },
+    {
+      "source_id": "SRC-20261126-0014",
+      "url": "https://www.marinabaysands.com/mobile-app.html",
+      "title": "Marina Bay Sands Mobile App",
+      "source_type": "official_website",
+      "publisher": "Marina Bay Sands Pte. Ltd.",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机 curl 读取超时；WebFetch 成功取得正文。页面将 App 定位为一站式体验入口：优惠、寻路、酒店/景点/演出/购物/餐饮，以及 Sands LifeStyle 会员、Resort Dollars、停车权益。"
+    },
+    {
+      "source_id": "SRC-20261126-0015",
+      "url": "https://www.marinabaysands.com/mobile-app/smart-hotel.html",
+      "title": "Marina Bay Sands Mobile App Smart Hotel Features",
+      "source_type": "official_website",
+      "publisher": "Marina Bay Sands Pte. Ltd.",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机 curl 读取超时；WebFetch 成功。可核对移动入住、证件扫描与自拍人脸识别、数字房卡与电梯、客房服务、无接触支付、即时退房与账单。"
+    },
+    {
+      "source_id": "SRC-20261126-0016",
+      "url": "https://itunes.apple.com/lookup?id=1483581447&country=us",
+      "title": "Apple iTunes Lookup API: Marina Bay Sands Singapore",
+      "source_type": "official_store_api",
+      "publisher": "Apple / Marina Bay Sands Pte. Ltd.",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。版本 3.7.23，发布 2026-10-22T02:31:51Z，合北京时间 2026-10-22 10:31:51（Asia/Shanghai）。免费；语言含 EN/ID/JA/KO/ZH。对应 https://apps.apple.com/us/app/marina-bay-sands-singapore/id1483581447"
+    },
+    {
+      "source_id": "SRC-20261126-0017",
+      "url": "https://play.google.com/store/apps/details?id=com.marinabaysands.mobileapp",
+      "title": "Marina Bay Sands Singapore — Google Play",
+      "source_type": "play_store",
+      "publisher": "Marina Bay Sands Pte Ltd",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。页面曾显示 2026-10-20 更新（按页面公历日期引用）。"
+    },
+    {
+      "source_id": "SRC-20261126-0018",
+      "url": "https://apps.apple.com/us/app/atlantis-dubai/id1637787685",
+      "title": "Atlantis Dubai — Apple App Store",
+      "source_type": "app_store",
+      "publisher": "ATLANTIS THE PALM 2 DIFC LIMITED",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机直接打开该商店页曾超时；应用存在性与简介由 iTunes Lookup id=1637787685（HTTP 200）及 Google Play（HTTP 200）核对。版本 5.46，发布 2026-04-06T06:57:56Z，合北京时间 2026-04-06 14:57:56（Asia/Shanghai）。"
+    },
+    {
+      "source_id": "SRC-20261126-0019",
+      "url": "https://play.google.com/store/apps/details?id=com.mankara.hudini.atlantis&hl=en_US",
+      "title": "Atlantis Dubai — Google Play",
+      "source_type": "play_store",
+      "publisher": "Atlantis Dubai Apps",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。页面显示 2026-03-31 更新（按页面公历日期引用）。可核对 24 小时在线聊天、订餐、体验预订、客房送餐、度假村地图与房型升级。"
+    },
+    {
+      "source_id": "SRC-20261126-0020",
+      "url": "https://itunes.apple.com/lookup?id=1637787685&country=us",
+      "title": "Apple iTunes Lookup API: Atlantis Dubai",
+      "source_type": "official_store_api",
+      "publisher": "Apple",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00"
+    },
+    {
+      "source_id": "SRC-20261126-0021",
+      "url": "https://www.atlantis.com/dubai",
+      "title": "Atlantis Dubai official site",
+      "source_type": "official_website",
+      "publisher": "Atlantis Dubai / Kerzner",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机 curl 超时；WebFetch 取得首页 HTTP 200，但首页未提供独立的官方 App 产品说明，故 App 功能以商店官方条目为准。"
+    },
+    {
+      "source_id": "SRC-20261126-0022",
+      "url": "https://www.sentosa.gov.sg/what-we-do/smart-sentosa/",
+      "title": "Smart Sentosa | Sentosa Development Corporation",
+      "source_type": "official_website",
+      "publisher": "Sentosa Development Corporation",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200，页面显示 Last updated on 9 June 2026。正文仍混有 2012/2018 年改版叙述，并将 chatbot、mobile wallet、AR 写为 development pipeline，不能当作已上线功能。当前功能以 App Store / Play 简介为准。"
+    },
+    {
+      "source_id": "SRC-20261126-0023",
+      "url": "https://itunes.apple.com/lookup?id=1671526843&country=us",
+      "title": "Apple iTunes Lookup API: MySentosa",
+      "source_type": "official_store_api",
+      "publisher": "Apple / Sentosa Development Corporation",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。版本 3.5.0，发布 2026-11-12T17:26:40Z，合北京时间 2026-11-13 01:26:40（Asia/Shanghai）。免费。对应 https://apps.apple.com/us/app/mysentosa/id1671526843 与 https://apps.apple.com/sg/app/mysentosa/id1671526843（后者本机 HTTP 200）。"
+    },
+    {
+      "source_id": "SRC-20261126-0024",
+      "url": "https://play.google.com/store/apps/details?id=sg.com.sentosa.app.sentosaislander&hl=en",
+      "title": "MySentosa — Google Play",
+      "source_type": "play_store",
+      "publisher": "Sentosa Development Corporation",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。页面显示 Contains ads，更新于 2026-11-09（按页面公历日期引用）。WebFetch 未抓到完整 About 正文，功能描述以 Apple 商店简介补全。"
+    },
+    {
+      "source_id": "SRC-20261126-0025",
+      "url": "https://www.expocitydubai.com/en/expo-city-dubai-app/",
+      "title": "Expo City Dubai App — official page",
+      "source_type": "official_website",
+      "publisher": "Expo City Dubai L.L.C",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200，确认官方产品页存在并挂在 Plan Your Visit 下；页面以前端渲染为主，本机抓取到的正文对功能列表不完整，功能细节以官方商店简介为准。"
+    },
+    {
+      "source_id": "SRC-20261126-0026",
+      "url": "https://play.google.com/store/apps/details?id=com.expocitydubai.app&hl=en",
+      "title": "Expo City Dubai — Google Play",
+      "source_type": "play_store",
+      "publisher": "Expo City Dubai L.L.C",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。页面显示 2026-10-23 更新（按页面公历日期引用）。可核对互动地图、点对点导航、目录、书签、停车与无障碍访客指南、英阿双语。"
+    },
+    {
+      "source_id": "SRC-20261126-0027",
+      "url": "https://itunes.apple.com/lookup?id=6504216698&country=gb",
+      "title": "Apple iTunes Lookup API: Expo City Dubai (GB storefront)",
+      "source_type": "official_store_api",
+      "publisher": "Apple / Expo City Dubai L.L.C",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "美区/阿联酋区 Lookup 本机超时或断连；英区 Lookup HTTP 200。版本 1.1.58，发布 2026-10-28T08:51:55Z，合北京时间 2026-10-28 16:51:55（Asia/Shanghai）。免费；语言 AR/EN。对应 https://apps.apple.com/gb/app/expo-city-dubai/id6504216698 ；美区页 https://apps.apple.com/us/app/expo-city-dubai/id6504216698 本机 HTTP 200。"
+    },
+    {
+      "source_id": "SRC-20261126-0028",
+      "url": "https://flutter.dev/showcase/expo-city-dubai",
+      "title": "Expo City Dubai — Flutter official showcase",
+      "source_type": "vendor_or_platform_showcase",
+      "publisher": "Flutter / Google",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。这是 Flutter 官方案例页，不是 Expo City 自有技术文档。页内写明 Flutter、Mapbox Maps Flutter SDK、原生 Mapbox Navigation、Contentful、Microsoft Dynamics、AWS、Firebase、Tealium 等，仅作技术线索，不能当成运营方官方披露。"
+    },
+    {
+      "source_id": "SRC-20261126-0029",
+      "url": "https://www.bloombergconnects.org/",
+      "title": "Bloomberg Connects official homepage",
+      "source_type": "official_website",
+      "publisher": "Bloomberg Philanthropies / Bloomberg Connects",
+      "verification_status": "INSUFFICIENT",
+      "http_status": 403,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机 curl 与 WebFetch 均为 HTTP 403，未能在本轮打开首页正文。机构是否免费接入等表述不能仅凭检索摘要采信。"
+    },
+    {
+      "source_id": "SRC-20261126-0030",
+      "url": "https://www.bloombergconnects.org/for-partners/",
+      "title": "Bloomberg Connects — For Partners",
+      "source_type": "official_website",
+      "publisher": "Bloomberg Connects",
+      "verification_status": "INSUFFICIENT",
+      "http_status": 403,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机 HTTP 403，未能复核“对机构免费”等商务条款原文。"
+    },
+    {
+      "source_id": "SRC-20261126-0031",
+      "url": "https://www.bloombergconnects.org/guides/",
+      "title": "Available Guides | Bloomberg Connects",
+      "source_type": "official_website",
+      "publisher": "Bloomberg Connects",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "WebFetch 取得页面（标题 Available Guides），但列表为前端渲染，本轮未见完整馆名单正文。Google Play 开发者回复（2026-09-28，页面日期）曾指向该列表并称 1,500+ 选择加入的文化机构。"
+    },
+    {
+      "source_id": "SRC-20261126-0032",
+      "url": "https://play.google.com/store/apps/details?id=org.bloomberg.connects.docent&hl=en_US",
+      "title": "Connects: Arts+Culture — Google Play",
+      "source_type": "play_store",
+      "publisher": "Bloomberg Connects / BLOOMBERG CONSULTING LLC",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。页面显示 2026-11-20 更新。应用免费；开发者回复称指南内容在连接 Wi-Fi 时自动下载，下载内容 7 日后过期，且不支持选择性下载。开发者署名为 BLOOMBERG CONSULTING LLC。"
+    },
+    {
+      "source_id": "SRC-20261126-0033",
+      "url": "https://itunes.apple.com/lookup?id=1476456847&country=us",
+      "title": "Apple iTunes Lookup API: Connects: Arts+Culture",
+      "source_type": "official_store_api",
+      "publisher": "Apple / BLOOMBERG CONSULTING LLC",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。版本 2026.11.19，发布 2026-11-23T14:48:02Z，合北京时间 2026-11-23 22:48:02（Asia/Shanghai）。免费。商店文案写 1000+ 机构。对应 https://apps.apple.com/us/app/connects-arts-culture/id1476456847 （本机直接打开该页曾 SSL 中断）。"
+    },
+    {
+      "source_id": "SRC-20261126-0034",
+      "url": "https://smartify.org/partners/pricing",
+      "title": "Smartify | Pricing",
+      "source_type": "official_website",
+      "publisher": "SMARTIFY CIC",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。可核对机构套餐：Free £0、Starter £1,800/年、Branded £3,500/年、Premium £9,500/年、Bespoke 询价，以及 AI Guide set-up / AI usage top-up 等附加项为 POA。"
+    },
+    {
+      "source_id": "SRC-20261126-0035",
+      "url": "https://smartify.org/partners/products/web-and-mobile-apps",
+      "title": "Smartify | Web & mobile apps",
+      "source_type": "official_website",
+      "publisher": "SMARTIFY CIC",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。可核对 BYOD、品牌化 PWA、对象识别、无障碍、语音导览播放器、寻路、个性化与内置 AI 等产品能力描述。"
+    },
+    {
+      "source_id": "SRC-20261126-0036",
+      "url": "https://smartify.org/partners/solutions/enhance-with-ai",
+      "title": "Smartify | Enhance with AI",
+      "source_type": "official_website",
+      "publisher": "SMARTIFY CIC",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。可核对个性化、对象识别、AI 翻译与文本转语音等官方表述。具体模型名称未披露。"
+    },
+    {
+      "source_id": "SRC-20261126-0037",
+      "url": "https://smartify.org/partners/",
+      "title": "Smartify for Partners",
+      "source_type": "official_website",
+      "publisher": "SMARTIFY CIC",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。"
+    },
+    {
+      "source_id": "SRC-20261126-0038",
+      "url": "https://play.google.com/store/apps/details?id=com.mobgen.smartify&hl=en_US",
+      "title": "Smartify: Arts and Culture — Google Play",
+      "source_type": "play_store",
+      "publisher": "SMARTIFY CIC",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。页面显示 2026-11-17 更新；开发者为 Smartify CiC / SMARTIFY CIC；声明相机用于识别艺术品，定位用于推荐；并称应用内购买会支持场馆。"
+    },
+    {
+      "source_id": "SRC-20261126-0039",
+      "url": "https://itunes.apple.com/lookup?id=1102736524&country=gb",
+      "title": "Apple iTunes Lookup API: Smartify (GB storefront)",
+      "source_type": "official_store_api",
+      "publisher": "Apple / SMARTIFY CIC",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。版本 11.1，发布 2026-11-04T11:25:54Z，合北京时间 2026-11-04 19:25:54（Asia/Shanghai）。免费。对应 https://apps.apple.com/gb/app/smartify-arts-and-culture/id1102736524 与美区同 ID 页面（本机 HTTP 200）。"
+    },
+    {
+      "source_id": "SRC-20261126-0040",
+      "url": "https://www.rijksmuseum.nl/en/whats-on/app",
+      "title": "Rijksmuseum app — official page",
+      "source_type": "official_website",
+      "publisher": "Rijksmuseum",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。确认免费 App 可购票、免费语音导览、导航与互动平面图、按编号或名称检索；并公开致谢主赞助 KPN 及联合开发 Fabrique、Q42、Movin，馆内 Wi-Fi 由 Cisco 提供。"
+    },
+    {
+      "source_id": "SRC-20261126-0041",
+      "url": "https://itunes.apple.com/lookup?id=621307961&country=us",
+      "title": "Apple iTunes Lookup API: Rijksmuseum",
+      "source_type": "official_store_api",
+      "publisher": "Apple / Rijksmuseum",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。版本 3.9.0，发布 2025-09-22T23:05:51Z，合北京时间 2025-09-23 07:05:51（Asia/Shanghai）。条目仍在架。免费；可核对自组路线、购票、礼品店 10% 折扣、馆内耳机 €1.50。对应 https://apps.apple.com/us/app/rijksmuseum/id621307961（本机直接打开该页曾 SSL 中断）。"
+    },
+    {
+      "source_id": "SRC-20261126-0042",
+      "url": "https://play.google.com/store/apps/details?id=nl.rijksmuseum.mmt&hl=en",
+      "title": "Rijksmuseum — Google Play",
+      "source_type": "play_store",
+      "publisher": "Rijksmuseum",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。"
+    },
+    {
+      "source_id": "SRC-20261126-0043",
+      "url": "https://www.britishmuseum.org/visit/audio-app",
+      "title": "Audio app | British Museum",
+      "source_type": "official_website",
+      "publisher": "The British Museum",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机 curl 返回 HTTP 403；WebFetch 成功取得正文。可核对 65 条免费展厅介绍、250 件重点展品、9 种语言含 BSL、互动地图、语言包价格（页面写 Full bundle £6、Themed tour £1.99–£2.99）、门票附加兑换码及一码一设备规则。"
+    },
+    {
+      "source_id": "SRC-20261126-0044",
+      "url": "https://audioapp.britishmuseum.org/",
+      "title": "British Museum Audio app download microsite",
+      "source_type": "official_website",
+      "publisher": "The British Museum",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。主要说明中国大陆及香港商店下载入口，并给出“大英博物馆官方导览”搜索名。"
+    },
+    {
+      "source_id": "SRC-20261126-0045",
+      "url": "https://play.google.com/store/apps/details?id=org.britishmuseum.tapartme&hl=en_GB",
+      "title": "British Museum Audio — Google Play",
+      "source_type": "play_store",
+      "publisher": "The British Museum",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。页面显示 2026-10-29 更新。内购标价 Full bundle £6，Themed tour £1.99–£4.99，与官网 £1.99–£2.99 不完全一致，已在案例中并列标明。"
+    },
+    {
+      "source_id": "SRC-20261126-0046",
+      "url": "https://itunes.apple.com/lookup?id=1609255954&country=us",
+      "title": "Apple iTunes Lookup API: British Museum Audio",
+      "source_type": "official_store_api",
+      "publisher": "Apple / The British Museum",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。版本 1.11.5，发布 2026-10-29T16:18:17Z，合北京时间 2026-10-30 00:18:17（Asia/Shanghai）。免费下载；简介写 themed tour from £3，与官网/Play 标价区间不一致。对应 https://apps.apple.com/us/app/british-museum-audio/id1609255954 。德区页 https://apps.apple.com/de/app/british-museum-audio/id1609255954 本机 HTTP 200。"
+    },
+    {
+      "source_id": "SRC-20261126-0047",
+      "url": "https://apps.apple.com/us/app/louvre-abu-dhabi/id1300130209",
+      "title": "Louvre Abu Dhabi — Apple App Store",
+      "source_type": "app_store",
+      "publisher": "Abu Dhabi Tourism & Culture Authority",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机直接打开该页曾 SSL 中断；元数据由 iTunes Lookup id=1300130209（HTTP 200）核对。版本 4.5.1，发布 2026-08-17T12:13:59Z，合北京时间 2026-08-17 20:13:59（Asia/Shanghai）。免费。Release notes 写明 AI Companion 为生成式 AI，并声明可能不准确。"
+    },
+    {
+      "source_id": "SRC-20261126-0048",
+      "url": "https://itunes.apple.com/lookup?id=1300130209&country=us",
+      "title": "Apple iTunes Lookup API: Louvre Abu Dhabi",
+      "source_type": "official_store_api",
+      "publisher": "Apple / Abu Dhabi Tourism & Culture Authority",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00"
+    },
+    {
+      "source_id": "SRC-20261126-0049",
+      "url": "https://play.google.com/store/apps/details?id=com.nous.ladguide.prod&hl=en",
+      "title": "Louvre Abu Dhabi — Google Play",
+      "source_type": "play_store",
+      "publisher": "Department of Culture and Tourism - Abu Dhabi",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。开发者署名为 Department of Culture and Tourism - Abu Dhabi。页面显示 2026-08-11 更新。可核对免费、音频/播客、Art Scan (Beta)、互动地图及英/阿/法/普通话/俄/德/印地语。当前 About 正文未出现 Ask Mona 名称。"
+    },
+    {
+      "source_id": "SRC-20261126-0050",
+      "url": "https://www.louvreabudhabi.ae/en/explore/louvre-abu-dhabi-app",
+      "title": "Louvre Abu Dhabi App — museum official page",
+      "source_type": "official_website",
+      "publisher": "Louvre Abu Dhabi",
+      "verification_status": "INSUFFICIENT",
+      "http_status": 403,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机 curl 与 WebFetch 均为 HTTP 403，未能复核博物馆官网产品页原文。功能以官方商店条目为准。"
+    },
+    {
+      "source_id": "SRC-20261126-0051",
+      "url": "https://www.louvreabudhabi.ae/learn/multimedia-guide",
+      "title": "Multimedia Guide | Louvre Abu Dhabi",
+      "source_type": "official_website",
+      "publisher": "Louvre Abu Dhabi",
+      "verification_status": "INSUFFICIENT",
+      "http_status": 403,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "本机 HTTP 403。"
+    },
+    {
+      "source_id": "SRC-20261126-0052",
+      "url": "https://nousdigital.com/en/our-showroom/louvre-abu-dhabi/",
+      "title": "Louvre Abu Dhabi — NOUS Digital showroom",
+      "source_type": "vendor_case_study",
+      "publisher": "NOUS Digital",
+      "verification_status": "PARTIALLY_VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "供应商案例页 HTTP 200，非博物馆官方。称自 2017 年起提供多媒体导览，2023 年改为 BYOD，并提到 AI 识图与嵌入应用的 Ask Mona 聊天机器人。Ask Mona 名称未出现在本轮打开的官方商店简介中，故不作为已核实产品名。"
+    },
+    {
+      "source_id": "SRC-20261126-0053",
+      "url": "https://www.tnm.jp/modules/r_free_page/index.php?id=2010&lang=en",
+      "title": "TOKYO NATIONAL MUSEUM — TNM Art Guide",
+      "source_type": "official_website",
+      "publisher": "Tokyo National Museum / National Institutes for Cultural Heritage",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。确认官方导览 App 于 2020-03-30 再发布并持续运营；日/英/中/韩；展厅与展品讲解、附近展厅检索（馆外不可用）、主题路线、互动内容、集章挑战；规划制作东京国立博物馆，开发 TANSEISHA Co., Ltd.。"
+    },
+    {
+      "source_id": "SRC-20261126-0054",
+      "url": "https://itunes.apple.com/lookup?id=1504823996&country=us",
+      "title": "Apple iTunes Lookup API: TNM Art Guide",
+      "source_type": "official_store_api",
+      "publisher": "Apple / National Institutes for Cultural Heritage",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。版本 1.2.21，发布 2026-03-30T02:49:12Z，合北京时间 2026-03-30 10:49:12（Asia/Shanghai）。免费。卖方为 National Institutes for Cultural Heritage。对应 https://apps.apple.com/us/app/tnm-art-guide/id1504823996（本机直接打开该页曾被对端断开）。"
+    },
+    {
+      "source_id": "SRC-20261126-0055",
+      "url": "https://play.google.com/store/apps/details?id=jp.tnm.newtohakunavi",
+      "title": "TNM Art Guide — Google Play",
+      "source_type": "play_store",
+      "publisher": "Tokyo National Museum / TANSEISHA",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。"
+    },
+    {
+      "source_id": "SRC-20261126-0056",
+      "url": "https://www.nps.gov/subjects/digital/nps-apps.htm",
+      "title": "The NPS App — U.S. National Park Service",
+      "source_type": "official_website",
+      "publisher": "U.S. National Park Service",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。页面 Last updated: October 23, 2026。确认官方免费 App 覆盖 400+ 园地、互动地图、自助导览、设施与无障碍、离线下载。截至 2026 年 10 月的官方自评数据：下载量逾 9.9M、日活约 50k、自助导览浏览 9.1M；此为官方自评，非第三方审计。"
+    },
+    {
+      "source_id": "SRC-20261126-0057",
+      "url": "https://www.nps.gov/articles/000/appguide.htm",
+      "title": "App 101: Tips and Tricks (U.S. National Park Service)",
+      "source_type": "official_docs",
+      "publisher": "U.S. National Park Service",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。Last updated: May 5, 2026。可核对定位显示、默认/卫星图层、整园离线下载、列表与笔记、America the Beautiful Pass 与 App 连接、CarPlay（Android Auto 写为开发中）。"
+    },
+    {
+      "source_id": "SRC-20261126-0058",
+      "url": "https://itunes.apple.com/lookup?id=1549226484&country=us",
+      "title": "Apple iTunes Lookup API: National Park Service",
+      "source_type": "official_store_api",
+      "publisher": "Apple / National Park Service",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。版本 2.18，发布 2026-11-06T01:20:27Z，合北京时间 2026-11-06 09:20:27（Asia/Shanghai）。免费。对应 https://apps.apple.com/us/app/national-park-service/id1549226484 ；英区页 https://apps.apple.com/gb/app/national-park-service/id1549226484 本机 HTTP 200。"
+    },
+    {
+      "source_id": "SRC-20261126-0059",
+      "url": "https://play.google.com/store/apps/details?id=gov.nps.mobileapp&hl=en",
+      "title": "National Park Service — Google Play",
+      "source_type": "play_store",
+      "publisher": "National Park Service",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。"
+    },
+    {
+      "source_id": "SRC-20261126-0060",
+      "url": "https://www.museivaticani.va/content/museivaticani/en/organizza-visita/servizi-per-i-visitatori/audio-e-videoguide/app-audioguida-musei-vaticani-official.html",
+      "title": "Musei Vaticani Official Audioguide app — official visitor page",
+      "source_type": "official_website",
+      "publisher": "Vatican Museums",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。确认官方 App 可在 App Store 与 Google Play 下载，提供 12 语、400 余条语音解说，并通过扫描门票激活。"
+    },
+    {
+      "source_id": "SRC-20261126-0061",
+      "url": "https://www.museivaticani.va/content/museivaticani/en/eventi-e-novita/notizie/2026/audioguida-digitale-app-musei-vaticani.html",
+      "title": "Your digital audioguide is now available — Vatican Museums news",
+      "source_type": "official_news",
+      "publisher": "Vatican Museums",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。官方新闻标注 7 October 2026（未给时区，按页面公历日期引用），称这是梵蒂冈博物馆首个官方 App，自 10 月上架，售价 €8.00，12 种语言，到馆前须预先下载导览内容，参观时输入展品旁编号播放。"
+    },
+    {
+      "source_id": "SRC-20261126-0062",
+      "url": "https://www.museivaticani.va/content/dam/museivaticani/pdf/eventi_novita/notizie/2026/182_guida_pratica_app.pdf",
+      "title": "Guida pratica app audioguida (official PDF)",
+      "source_type": "official_docs",
+      "publisher": "Vatican Museums",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200，成功下载到官方 PDF（%PDF 文件头可识别）。本轮未逐页全文摘录，价格与激活规则以同日官方新闻和产品页为准。"
+    },
+    {
+      "source_id": "SRC-20261126-0063",
+      "url": "https://apps.apple.com/app/id6782777760",
+      "title": "Musei Vaticani Official — Apple App Store",
+      "source_type": "app_store",
+      "publisher": "Vatican Museums",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。iTunes Lookup（美区，HTTP 200）显示应用名为 Musei Vaticani Official，开发者条目可对应官方产品，定价字段为 Free（0.0 USD），与官网 €8.00 并不自动等同，故商店扣费方式（付费下载或内购、分地区定价）标为证据不足。版本 1.0.2，发布 2026-10-29T19:28:18Z，合北京时间 2026-10-30 03:28:18（Asia/Shanghai）。"
+    },
+    {
+      "source_id": "SRC-20261126-0064",
+      "url": "https://itunes.apple.com/lookup?id=6782777760&country=us",
+      "title": "Apple iTunes Lookup API: Musei Vaticani Official",
+      "source_type": "official_store_api",
+      "publisher": "Apple",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00"
+    },
+    {
+      "source_id": "SRC-20261126-0065",
+      "url": "https://play.google.com/store/apps/details?id=va.museivaticani.audioguide",
+      "title": "Musei Vaticani Official — Google Play",
+      "source_type": "play_store",
+      "publisher": "Vatican Museums",
+      "verification_status": "VERIFIED",
+      "http_status": 200,
+      "accessed_at": "2026-11-26T21:57:22+08:00",
+      "http_status_note": "HTTP 200。包名 va.museivaticani.audioguide 与 App Store bundle 一致，确认安卓官方条目存在。"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "CASE-20261126-0001",
+      "product_name": "My Disney Experience",
+      "operator_org": "Walt Disney World Resort / Disney Experiences（应用卖方：Disney Electronic Content, Inc.）",
+      "source_ids": [
+        "SRC-20261126-0001",
+        "SRC-20261126-0002",
+        "SRC-20261126-0003",
+        "SRC-20261126-0004"
+      ],
+      "user_pain_and_scenario": "核心痛点是超大型度假区信息不完整、排队浪费时间和票券/预约散落在多处。使用频次为出行前规划与园内全天高频：查等候时间与演出、GPS 地图与步行指引、移动点餐、酒店入住与开门、虚拟队列和 Lightning Lane。官方说明弱网会导致等候时间等信息不准。",
+      "monetization_and_payer": "App 本身免费。付费主体主要是 C 端游客：乐园门票与预订、Lightning Lane 等付费插队产品、餐饮预订与移动点餐、Memory Maker / PhotoPass 内容（需另行购买）。B2B/B2G 向第三方授权该 App 的公开报价未披露。应用由运营方作为度假村操作系统投入，而非独立软件授权产品。",
+      "product_and_ui_gene": "值得提取的 UI 基因：1）把地图、等候、日程、点餐、票证和酒店钥匙收成一个“我的行程”入口；2）Disney Genie 按兴趣生成个性化行程；3）GPS 地图与逐步导航、停车位置记录；4）MagicMobile 将入园、PhotoPass、虚拟队列与消费挂到手机。无障碍与完整室内定位算法未在本轮官方材料中展开。可学习信息架构，不宜复制其 IP 包装。",
+      "tech_stack_and_dependencies": "未在官方材料中披露完整技术栈或地图 SDK 名称。可观察线索：原生 iOS/Android 应用；官方商店简介写明使用 GPS，并在蓝牙开启时通过园区 beacon 收集精确位置以改进园内体验（如等候时间）；功能依赖稳定移动网络。具体地图引擎、是否自研，官方未说明。",
+      "moat_and_growth": "壁垒是乐园资产、IP、门票与房间库存，以及已养成的“入园必开官方 App”习惯，而不是导览模块本身。获客来自度假村官网、门票与酒店预订路径，几乎没有独立获客。商店长期在架并持续更新（iOS 8.26.1，北京时间 2026-11-05）。",
+      "local_arbitrage_edge": "对澳门路氹综合度假村，可借鉴“一张行程图+实时等候/场次+移动点餐+房卡票证”，用于连接酒店、秀场、餐饮与景点。本地壁垒是物业系统、会员账户与博彩合规，而不是界面模仿。迪士尼式付费快速通道依赖极高需求密度，不宜直接移植或按其收入测算。"
+    },
+    {
+      "case_id": "CASE-20261126-0002",
+      "product_name": "Disneyland® Paris App",
+      "operator_org": "Disneyland Paris（Euro Disney Associés / Euro Disney Associes SCA）",
+      "source_ids": [
+        "SRC-20261126-0005",
+        "SRC-20261126-0006",
+        "SRC-20261126-0007",
+        "SRC-20261126-0008",
+        "SRC-20261126-0009"
+      ],
+      "user_pain_and_scenario": "欧洲游客需要在出行前购票、管理酒店并在园内处理多语言寻路、等候和餐饮。使用频次同样是行前+园内全天。官方商店列出等候时间、互动地图筛选、Premier Access、点餐取餐、年度卡权益；2024-05-28 官方新闻还介绍部分酒店的移动入住、Digital MagicPass 与手机数字钥匙。",
+      "monetization_and_payer": "App 免费。C 端付费包括园区门票、Disney Premier Access One / Ultimate、餐饮预订与预点餐、酒店住宿。B2G 采购或对外软件授权未披露。与美国园同属运营方自用的度假村操作系统。",
+      "product_and_ui_gene": "与 Orlando 版同族，但更突出欧洲多语言（商店列出丹麦、荷、英、法、德、意、葡、西等）和景点无障碍条件查询，以及 Disney Picks 推荐与心愿单。数字钥匙官方明确依赖蓝牙，Android 需定位，且仅覆盖部分酒店。可作为欧洲本地化与酒店钥匙对照，不必再单独抽取一套全新 UI。",
+      "tech_stack_and_dependencies": "未在官方材料中披露完整技术栈。可观察线索：原生 iOS/Android；商店说明可开启定位服务；数字钥匙需蓝牙（Android 另需定位）。地图 SDK 名称未公布。",
+      "moat_and_growth": "壁垒同样来自乐园与酒店资产，而非 App 本身。获客绑定官方预订与园内导视。Play 页显示 2026-11-20 仍在更新。公开评论中有地图交互失效、启动慢等体验问题，说明即使是头部度假村，园内导览稳定性也不是自动成立的。",
+      "local_arbitrage_edge": "对澳门的增量主要是多语言和无障碍字段、以及“数字钥匙+电子票夹”的酒店路径，建议作为档案对照而非新项目。路氹若做手机开门，须先确认门锁供应商与宾客设备兼容清单，这正是巴黎园已经公开限制的部分。"
+    },
+    {
+      "case_id": "CASE-20261126-0003",
+      "product_name": "Tokyo Disney Resort App",
+      "operator_org": "Oriental Land Co., Ltd.（东京迪士尼度假区官方应用）",
+      "source_ids": [
+        "SRC-20261126-0010",
+        "SRC-20261126-0011",
+        "SRC-20261126-0012"
+      ],
+      "user_pain_and_scenario": "痛点是购票、餐厅预约、热门设施预约/付费通行和园内定位在多套系统中分散。官方要求部分功能打开 GPS，并注册登录 MyDisney Account；地图、定位、营业与等候时间可不登录使用。使用频次为行前购票预约，入园后高频使用 Premier Access、Standby Pass、Entry Request 与 Mobile Order。官方注明部分平板/iPad 不兼容。",
+      "monetization_and_payer": "App 免费。C 端在入园后可付费购买 Disney Premier Access；门票、餐厅预订和移动点餐也通过同一入口完成。Standby Pass 与 Entry Request 官方说明为免费但有名额限制。对外软件授权未披露。",
+      "product_and_ui_gene": "值得看的是“登录门槛分层”：基础寻路与等候可免登录，交易与付费通行必须账户；以及团体分票/行程共享、入园扫 App 票、当前位置与等候一览。语言在商店侧主要为日/英，官网注册页另有中文、繁中、韩文说明，但并不能据此认定 App 内已完整中文化——本轮未见商店列出中文为应用语言。",
+      "tech_stack_and_dependencies": "未在官方材料中披露完整技术栈或地图 SDK。可观察线索：原生 iOS/Android；官方明确依赖设备 GPS；账号体系为 MyDisney Account。室内定位精度与地图供应商未公布。",
+      "moat_and_growth": "壁垒是东京迪士尼度假区的入园刚需和票务库存。获客来自官方网站与行前提示“建议预先下载”。美区 App Store 平均分约 2.24（评分人数有限），说明即使产品功能完整，账号、性能或网络问题也会显著影响口碑，这与功能清单同等重要。",
+      "local_arbitrage_edge": "对大湾区更有对照价值的是亚洲游客习惯：行前强预约、团体共享、入园后付费减等待。澳门若做类似“付费优先体验”，要先验证游客是否接受账号强制登录。中文与账户体系（手机号/微信）是本地化壁垒，不能直接套用 MyDisney 账户。"
+    },
+    {
+      "case_id": "CASE-20261126-0004",
+      "product_name": "Marina Bay Sands Mobile App",
+      "operator_org": "Marina Bay Sands Pte. Ltd.",
+      "source_ids": [
+        "SRC-20261126-0014",
+        "SRC-20261126-0015",
+        "SRC-20261126-0016",
+        "SRC-20261126-0017"
+      ],
+      "user_pain_and_scenario": "综合度假村体量大，宾客痛点是入住排队、房卡遗失、会员积分与停车/景点票分散，以及逛街餐饮演出找不到路。使用频次：非住客也可浏览优惠与设施；住客在入住日前后高频使用移动入住、数字钥匙、客房服务、账单与退房。官方规定须身处度假村内才能完成入住并下载数字钥匙，预登记可提前进行。",
+      "monetization_and_payer": "App 免费。Sands Lifestyle 官方称可免费注册。变现不靠卖 App，而靠 C 端在度假村内的住宿、餐饮、零售、景点与停车消费，以及会员 Resort Dollars 的沉淀与核销。未发现面向文旅局的 B2G 授权报价。付费者是度假村经营者（把 App 当服务成本）和到店消费的 C 端客人。",
+      "product_and_ui_gene": "这是本批与澳门综合度假村最接近的交互样本：会员卡、积分余额、停车权益、酒店预订与电子票在同一 App；Smart Hotel 把证件扫描、自拍人脸识别、数字房卡/电梯、Share Key、客房点单与即时退房做成主路径。寻路被官网概括为“find your way easily”，但未展示可核对的室内蓝点导航细节，故不把高精度室内定位写成已核实能力。",
+      "tech_stack_and_dependencies": "未在官方材料中披露完整技术栈、门锁或地图 SDK。可观察线索：iOS/Android 原生应用；官方 FAQ 明确使用政府证件/护照扫描与人脸识别完成预登记；数字钥匙需本人抵达后激活。人脸识别与证件 OCR 的供应商名称未公布。",
+      "moat_and_growth": "壁垒是综合度假村物业、会员体系和门禁/电梯控制系统，不是商店里的界面。获客来自入住确认、现场二维码和会员柜台。应用持续更新（iOS 3.7.23，北京时间 2026-10-22）。公开评分偏低（本轮 iOS 美区样本很小），说明豪华度假村 App 的口碑风险依然存在。",
+      "local_arbitrage_edge": "路氹各综合度假村最可直接对标的是“入住—房卡—会员—票券—餐饮”闭环，而不是再做一个城市攻略。本地壁垒包括：物业 PMS/门锁接口、访客身份核验与《网络安全》及博彩相关合规、内地游客证件与人脸偏好、以及贵宾隐私。人脸核验能否上线，必须单独做法律与宾客接受度评估，不能照搬新加坡流程。"
+    },
+    {
+      "case_id": "CASE-20261126-0005",
+      "product_name": "Atlantis Dubai App",
+      "operator_org": "Atlantis Dubai（应用卖方：ATLANTIS THE PALM 2 DIFC LIMITED）",
+      "source_ids": [
+        "SRC-20261126-0018",
+        "SRC-20261126-0019",
+        "SRC-20261126-0020",
+        "SRC-20261126-0021"
+      ],
+      "user_pain_and_scenario": "超大型海滨度假村（含 The Palm 与 The Royal 等物业）的痛点是入住后不知道怎么订餐、预约体验、点客房餐和找路。官方商店将 App 定位为假期伴侣：24 小时人工在线聊天、餐厅预订、体验/探险预订、客房送餐、度假村地图与当月亮点、浏览房型升级。使用频次集中在入住期间，而非行前长期规划。",
+      "monetization_and_payer": "App 免费。变现来自 C 端在店消费与升级：订餐、收费体验、客房送餐和房型升级。B2G 或对外授权未披露。运营方承担开发成本，用 App 降低呼叫中心压力并提高店内转化。具体佣金或附加费率未公布。",
+      "product_and_ui_gene": "UI 基因不是“博物馆导览”，而是豪华度假村服务台的移动化：人工 24 小时聊天优先于自动问答；地图与月度亮点用于激发消费；升级住房被直接做成功能入口。本轮官方商店未声称数字房卡、人脸入住或 AI 导游，故不把这些能力算入该产品。值得提取的是“服务+升单”而不是复杂空间定位。",
+      "tech_stack_and_dependencies": "未在官方材料中披露技术栈。可观察线索：iOS/Android 应用，Android 包名为 com.mankara.hudini.atlantis，暗示可能使用第三方宾客体验平台（Hudini 出现在包名中），但官方未说明，不能写成已核实供应商。地图引擎未公布。官网首页可访问，但没有可核对的独立 App 技术说明。",
+      "moat_and_growth": "壁垒是度假村品牌、客房与体验库存，以及住中高频触达。获客来自预抵通知和店内推荐。商店仍在架，最近一次 iOS 版本发布于 2026-04-06（北京时间当日下午），更新频率低于迪士尼与金沙，需避免把其当作持续高速迭代的样板。",
+      "local_arbitrage_edge": "澳门高端客群可先验证“24 小时人工对话+餐饮/演出/客房升单+简易地图”，成本与合规通常低于人脸和数字钥匙。本地壁垒是多物业统一服务台、多语坐席（中英葡日韩）和是否打通中央预订。不宜尚未验证服务闭环，就先上生成式 AI 管家。"
+    },
+    {
+      "case_id": "CASE-20261126-0006",
+      "product_name": "MySentosa",
+      "operator_org": "Sentosa Development Corporation（圣淘沙发展局）",
+      "source_ids": [
+        "SRC-20261126-0022",
+        "SRC-20261126-0023",
+        "SRC-20261126-0024"
+      ],
+      "user_pain_and_scenario": "圣淘沙是多运营商共存的岛屿目的地，游客痛点是景点、餐饮、交通和优惠分散。当前商店简介强调：免费成为 Islander、消费积分兑券、无需积分也可领取部分券、升级会员可享生日券/酒店住宿及停车与入岛权益，并用内置地图按兴趣导航。使用频次为到访当天和重复到访的当地居民/会员。",
+      "monetization_and_payer": "App 免费注册。付费结构是混合的：B2G 由法定机构 SDC 投入建设；C 端可升级付费会员（Insider/Priority，商店提到升级后的停车与入岛权益，具体价目本轮未在打开的页面中完整列出，标为 INSUFFICIENT）；Google Play 标明 Contains ads，因此存在广告变现，但广告主类型与收入占比未披露。不能把 2018 年文档中的路线图功能当成现营收来源。",
+      "product_and_ui_gene": "值得看的是目的地级“地图+会员钱包”，把多商家优惠收进同一个 Pocket，而不是单一酒店客房操作系统。SDC 官方 Smart Sentosa 页把 chatbot、mobile wallet、AR 写在 pipeline，本轮不以这些为已上线 UI。内置兴趣地图可以提取，但深度导航能力证据有限。",
+      "tech_stack_and_dependencies": "未在官方材料中披露技术栈或地图 SDK。可观察线索：iOS/Android 原生应用；官方曾提到 One Sentosa Platform（OSP）作为统一触点中台，但该中台的实现细节与供应商未公布。",
+      "moat_and_growth": "壁垒是目的地管理机构对入岛、停车和商户触点的组织权，而不是应用下载量。获客依靠岛屿现场、官网和会员权益。应用在 2026-11 仍更新（iOS 3.5.0）。若没有停车/入岛等刚需权益，仅靠积分 App 很难形成同等黏性。",
+      "local_arbitrage_edge": "对澳门更像“路氹/半岛目的地层”而不是单一度假村层：用积分和券把多家综合体、博物馆、码头串起来。本地壁垒是商户分账、主管部门协调和支付/优惠合规，不是做一个地图壳。可作 B2G 方案验证，但不要承诺达到圣淘沙同等的入岛与停车杠杆。"
+    },
+    {
+      "case_id": "CASE-20261126-0007",
+      "product_name": "Expo City Dubai App",
+      "operator_org": "Expo City Dubai L.L.C",
+      "source_ids": [
+        "SRC-20261126-0025",
+        "SRC-20261126-0026",
+        "SRC-20261126-0027",
+        "SRC-20261126-0028"
+      ],
+      "user_pain_and_scenario": "这是由世博园区转化的混合城市目的地，游客与商务访客的第一痛点是“我在哪、去哪、怎么去”。官方商店把产品写成全城向导：互动地图与点对点导航、行前收藏地点、找停车、景点/活动/餐饮/商户目录、促销、停车与无障碍访客指南。使用频次覆盖到访当天导航，以及活动季反复查询。官方称英阿双语，且一般使用无需强制登录（此点来自 Flutter 案例页，非 Expo 官方页，已降权）。",
+      "monetization_and_payer": "App 免费。商店提到可获取景点与活动门票及专属优惠，但未公布 App 本身的售价、抽成或对商户的广告/入驻费。付费者更可能是运营方（B2B 内部工具）和到访后购票/消费的 C 端，B2G 或商户缴费细节 INSUFFICIENT，不可写入收入模型。",
+      "product_and_ui_gene": "值得提取的是“地图优先”而不是内容优先：先定位与导航，再叠目录、活动与无障碍信息。双语（含阿拉伯语 RTL）和停车/无障碍被放进访客指南，适合超大型园区。官方商店没有把生成式 AI 助手列为功能。",
+      "tech_stack_and_dependencies": "Expo City 官方页与商店未披露技术栈。Flutter 官方案例页（非运营方文档）写明：跨平台 Flutter；地图使用官方 Mapbox Maps Flutter SDK，并经 platform channels 接入原生 Mapbox Navigation；内容用 Contentful；另有 Microsoft Dynamics、AWS 弹性、Firebase（分析/崩溃/远程配置/推送）、Tealium。上述仅作可观察的二手/平台方线索，不能写成“官方已公布技术栈”。",
+      "moat_and_growth": "壁垒是园区本身的活动、展馆与城市运营数据，以及作为官方导览的分发位置。获客来自官方“计划行程”频道和现场导视。iOS/Android 在 2026-10 仍更新。没有公开、可审计的留存或付费转化数据。",
+      "local_arbitrage_edge": "路氹、横琴或大型口岸园区可对标“点对点导航+停车+无障碍+活动目录”。本地化壁垒是地图数据版权与保密（尤其涉及室内与交通）、弱网/台风天气下的离线需求，以及中文（简繁）与粤语。不要默认采用 Mapbox 或把案例页的 400,000 并发测试数字当作已审计生产指标。"
+    },
+    {
+      "case_id": "CASE-20261126-0008",
+      "product_name": "Bloomberg Connects（商店显示名 Connects: Arts+Culture）",
+      "operator_org": "Bloomberg Philanthropies（应用开发者：BLOOMBERG CONSULTING LLC）",
+      "source_ids": [
+        "SRC-20261126-0029",
+        "SRC-20261126-0030",
+        "SRC-20261126-0031",
+        "SRC-20261126-0032",
+        "SRC-20261126-0033"
+      ],
+      "user_pain_and_scenario": "游客在多家博物馆之间重复下载专用 App、且现场讲解不统一。该产品让访客用一个免费 App 在出行前规划，到馆后用展品 lookup number 调出音频/视频/文本。使用频次为到馆一次或跨城多次文化访问。开发者在 Play 回复中称指南会在连接 Wi-Fi 时自动下载，但不支持选择性下载，且下载内容 7 日后过期——这对弱网场馆是真实约束。",
+      "monetization_and_payer": "对 C 端游客，商店确认免费下载与使用。对机构是否也免费：官方合作页与首页本轮 HTTP 403，未能复核原文，故 B2B/B2G 费用结构标为 INSUFFICIENT，不能写成已核实的“机构零成本 SaaS”。资金来源在商店文案中归于 Bloomberg Philanthropies 的可及性使命，因此其成本结构不可直接当作商业报价。",
+      "product_and_ui_gene": "值得提取：多馆共用一个壳、机构可定制内容；lookup number 快速调取；规划工具；无障碍在未能打开的官网中有描述，本轮不以官网正文为据。商店列出极多界面语言。UI 基因强，但内容深度取决于各馆是否认真经营自己的指南。",
+      "tech_stack_and_dependencies": "未在本轮成功打开的官方材料中披露完整技术栈。可观察线索：iOS/Android 原生应用；合作页检索摘要曾出现 integrated Google Maps 字样，但该页 403，不能采信为已核实地图依赖。CMS 与是否支持完整离线自选下载，官方已表明限制如上。",
+      "moat_and_growth": "壁垒是慈善资助下的全球机构网络和“一个 App 逛多馆”的分发习惯，而不是算法。获客靠合作馆在现场和官网推荐。商店文案写 1000+ 机构；开发者 2026-09-28 与 2026-10-30 的 Play 回复写 more than 1,500 opt-in organizations。应以区间表述，不宜采用未能打开的首页上的更高数字。",
+      "local_arbitrage_edge": "澳门可用“多场馆一个导览壳+编号即听”降低每个博物馆重复开发。但不能假设有同等慈善补贴，否则会严重低估内容生产、翻译和运维成本。若无持续内容运营预算，复制该模式只会留下空壳。数据与内容版权也需本地签约。"
+    },
+    {
+      "case_id": "CASE-20261126-0009",
+      "product_name": "Smartify: Arts and Culture",
+      "operator_org": "SMARTIFY CIC（英国文化类社会企业）",
+      "source_ids": [
+        "SRC-20261126-0034",
+        "SRC-20261126-0035",
+        "SRC-20261126-0036",
+        "SRC-20261126-0037",
+        "SRC-20261126-0038",
+        "SRC-20261126-0039"
+      ],
+      "user_pain_and_scenario": "游客在展厅里对着展品不知道“这是什么”，馆方则难以为每个展品维持多语讲解。C 端用相机扫描绘画、雕塑和物件以识别并调出讲解，同时用同一个文化旅行 App 发现附近场馆、音频导览、购票与地图。官方提醒并非所有作品都能识别，因其与馆方合作并处理版权。使用频次是到馆现场扫描，以及旅行中的发现与收藏。",
+      "monetization_and_payer": "双轨清晰且有官方标价：C 端 App 免费下载，但存在应用内购买与博物馆商店商品，商店文案称每笔内购有助于场馆。B2B 场馆付费订阅，官网报价 Free £0（1 条线路）、Starter £1,800/年、Branded £3,500/年（含 72 语 AI 翻译与语音、£250 AI token）、Premium £9,500/年（不限线路与对象、AI 个性化导览、£1,000 token）、Bespoke 询价；AI Guide 配置与用量包为 POA。未见 B2G 统一采购价目。报价币种以英镑页为准，未含税与实施服务的全部成本。",
+      "product_and_ui_gene": "本批最完整的“AI 游客助手”产品化样本：对象识别（官方称含玻璃柜内物件）、品牌化 PWA（可免下载）、WCAG 2.2 AAA 主张、音频播放器（逐字稿、离线、变速）、寻路（从 PDF 地图到蓝点，需现场规划）、按时间与兴趣的个性化、AI 翻译与 TTS、游戏与问答。这些是官方能力清单，落地效果因馆而异，不宜当成每个合作馆都已启用全部模块。",
+      "tech_stack_and_dependencies": "官方未公布具体视觉识别或大模型供应商。可观察线索：C 端为 iOS/Android 应用（bundle com.mobgen.smartify）；同时提供 Web/PWA 与可选硬件；需相机与定位权限；机构侧有 CMS。识图模型、云区与数据留存地点未披露，这对跨境使用很关键。",
+      "moat_and_growth": "壁垒是已合作的馆藏图像版权与识别库、以及把识图+导览+机构后台做成可售套餐。获客来自场馆现场布置、应用商店和文化旅行场景。官方自称 1200+ 文化机构，此为自评，未在本轮见到独立审计名单。商店仍在 2026-11 更新（v11.1）。",
+      "local_arbitrage_edge": "澳门博物馆、艺术馆和度假村收藏展最应验证的是“采购还是自研”。报价透明，适合做概念验证，但本地壁垒是简繁中文/粤语/葡语质量、馆藏版权、访客影像是否出境、以及博彩综合体对相机采集的限制。不能把 72 语 AI 翻译直接当作可上线的中文导览质量。"
+    },
+    {
+      "case_id": "CASE-20261126-0010",
+      "product_name": "Rijksmuseum App",
+      "operator_org": "Rijksmuseum（荷兰国立博物馆；主赞助 KPN）",
+      "source_ids": [
+        "SRC-20261126-0040",
+        "SRC-20261126-0041",
+        "SRC-20261126-0042"
+      ],
+      "user_pain_and_scenario": "大型艺术博物馆的痛点是迷路、看不全重点、以及不想被固定线路绑住。免费官方 App 提供语音导览、互动平面图与逐段导航、按作品编号或名称搜索、自组路线，也可在到馆前浏览藏品。使用频次以到馆当天为主，回家后仍可浏览。官方建议自备耳机，馆内也可购买耳机。",
+      "monetization_and_payer": "App 与其中的音频导览官方均称免费。C 端可通过 App 购票；商店简介称在礼品店出示 App 可享 10% 折扣；馆内耳机售价 €1.50。开发由主赞助 KPN 支持。未见向游客收取导览订阅费，也未见对外 SaaS 报价。付费者主要是博物馆（加赞助）与到店购票/购物的游客。",
+      "product_and_ui_gene": "高价值博物馆 UI 基因：编号即查、平面图引导至下一站、自组路线（按画家/类别勾选后生成理想顺序）、多层讲解（3D 音频介绍、动画细节、专家评论）。这比“只做一篇音频列表”完整。官方未强调 AR 或生成式问答。",
+      "tech_stack_and_dependencies": "官方未披露地图或室内定位 SDK。可观察线索：iOS/Android 应用；官网公开联合开发方为 Fabrique、Q42、Movin；馆内 Wi-Fi 由 Cisco 提供。室内定位是基于平面图路径引导还是蓝点定位，官方表述偏“interactive floor plans and directions”，不宜写成已核实的蓝点定位。",
+      "moat_and_growth": "壁垒是国宝级藏品与策展内容，以及作为官方导览被现场推荐的位置。获客来自官网“在博物馆内”入口和现场提示。应用仍在架；最近一次 iOS 版本发布于 2025-09-22（北京时间 2025-09-23），更新节奏慢于部分商业平台，但不影响其作为现役官方产品。",
+      "local_arbitrage_edge": "澳门及大湾区博物馆、展览和秀场后台参观流可直接借鉴“编号+平面图+自组路线”。综合度假村室内更要解决多层楼、电梯和信号差，这在该案例中证据不足。赞助绑定（如电信赞助免费导览）可作为本地商务选项，但不能默认能找到同等赞助。"
+    },
+    {
+      "case_id": "CASE-20261126-0011",
+      "product_name": "British Museum Audio",
+      "operator_org": "The British Museum",
+      "source_ids": [
+        "SRC-20261126-0043",
+        "SRC-20261126-0044",
+        "SRC-20261126-0045",
+        "SRC-20261126-0046"
+      ],
+      "user_pain_and_scenario": "免费开放的超大型博物馆极易超时、迷路和错过重点。官方音频 App 让游客行前先听、到馆按编号收听 250 件重点展品，并提供 65 条免费展厅介绍、主题自助线路、收藏夹和互动地图。语言含英、中、西、意、法、韩、日、德及英国手语（BSL）。使用频次以到馆当天为主，购买内容官方称不限时，但与账号或设备绑定。",
+      "monetization_and_payer": "C 端模式清楚：App 免费下载；65 条展厅介绍免费；深度导览走内购。官网写 Full bundle 每语言 £6，Themed tour 每语言 £1.99–£2.99；Google Play 写主题线路 £1.99–£4.99；美区 App Store 简介写 themed tour from £3。本轮将价格记为“官方网页与商店标价不完全一致，须下单前复核”，不采单一数字做财务模型。也可在预订普通门票时作为 add-on 购买，用兑换码在一台设备上解锁。未见 B2B 对外授权报价。",
+      "product_and_ui_gene": "值得提取：免费层+付费主题包的内容分层；展柜编号键盘输入；多语（含 BSL）与互动地图；门票附加码与“一码一设备”。Play 评论提到 iOS 购后换安卓无法迁移，与官方“内购跟商店账号、门票码跟首台设备”的规则相符，是重要的反面 UI/商务基因。",
+      "tech_stack_and_dependencies": "未在官方材料中披露技术栈或地图 SDK。可观察线索：iOS/Android 及面向中国区的独立分发页；内容建议预下载，馆内提供免费 Wi-Fi。识别方式是人工编号而非摄像头识图。",
+      "moat_and_growth": "壁垒是馆藏与策展音频的版权和“官方”身份，加上现场“音频符号”导视。获客来自参观页、购票流程和现场 Guide Desk。应用在 2026-10-29 仍更新（v1.11.5）。",
+      "local_arbitrage_edge": "澳门博物馆、世界遗产点和驻场秀可直接验证“免费导览+付费深度包+门票附加购买”。必须同时设计账号跨设备迁移，否则内地游客换机率高会带来差评。价格展示需统一币种与渠道，避免官网与商店不一致。中英葡日韩是标配，BSL 所代表的手语/无障碍则是可形成差异的本地化点。"
+    },
+    {
+      "case_id": "CASE-20261126-0012",
+      "product_name": "Louvre Abu Dhabi App",
+      "operator_org": "Louvre Abu Dhabi / Department of Culture and Tourism - Abu Dhabi（iOS 卖方显示为 Abu Dhabi Tourism & Culture Authority）",
+      "source_ids": [
+        "SRC-20261126-0047",
+        "SRC-20261126-0048",
+        "SRC-20261126-0049",
+        "SRC-20261126-0050",
+        "SRC-20261126-0051",
+        "SRC-20261126-0052"
+      ],
+      "user_pain_and_scenario": "国际游客在非母语环境中需要听懂作品与建筑故事，并在馆内找路。官方商店确认：免费 App 提供音频与播客；馆内可用 Art Scan（Beta）在屏幕上调出作品内容；互动地图协助穿行展厅；语言为英、阿、法、普通话、俄、德、印地语。iOS 更新说明新增生成式 AI Companion，可按好奇心提问，并警告可能不准确。使用频次以到馆当天为主。博物馆官网产品页本轮 403，未能复核网页原文。",
+      "monetization_and_payer": "App 免费。参观门票是否捆绑、以及是否另有设备租赁收费，因官网产品页 403，标为 INSUFFICIENT。没有发现面向其他场馆的官方价目表。付费者主要是馆方（B2G/管理机构预算）和买票参观的 C 端游客。供应商案例页不能代替官方商务条款。",
+      "product_and_ui_gene": "值得提取：识图式 Art Scan、馆内互动地图、覆盖普通话的多语音频，以及带免责声明的生成式 AI Companion。供应商页还使用 Ask Mona 这一名称并提到动态二维码，但该名称未出现在本轮打开的官方商店简介中，故只作未在官方商店核实的别名，不写入已核实功能清单。相比纯编号导览，这更接近“AI 游客助手”。",
+      "tech_stack_and_dependencies": "官方商店未披露模型或地图 SDK。可观察线索：iOS bundle 为 ae.tcaabudhabi.lad，Android 包名为 com.nous.ladguide.prod，与供应商 NOUS Digital 的案例描述相符，但博物馆未在本轮可打开材料中确认合同关系。AI Companion 被官方商店说明为 generative AI。识图是否完全端侧，未披露。",
+      "moat_and_growth": "壁垒是卢浮宫阿布扎比的品牌授权、馆藏解释权和管理局渠道，而不是通用聊天机器人。获客来自到馆告知和官方商店搜索。应用在 2026-08 仍更新。官网本轮不可打开，合作与技术细节的透明度因此下降。",
+      "local_arbitrage_edge": "对澳门的直接启发是：中东顶级博物馆已经把普通话和生成式问答放进正式商店版本，并强制加上“可能不准确”的声明。本地要补葡语和粤语，并解决生成式内容的策展审校、责任归属和数据是否出境。Art Scan 若在暗光或玻璃柜失效，需要编号检索作为后备，不可只押识图。"
+    },
+    {
+      "case_id": "CASE-20261126-0013",
+      "product_name": "TNM Art Guide",
+      "operator_org": "东京国立博物馆（独立行政法人国立文化财机构；开发：株式会社丹青社 TANSEISHA Co., Ltd.）",
+      "source_ids": [
+        "SRC-20261126-0053",
+        "SRC-20261126-0054",
+        "SRC-20261126-0055"
+      ],
+      "user_pain_and_scenario": "参观常设展的国内外游客需要多语讲解、推荐路线和避免打扰其他观众。官方导览提供展厅介绍与推荐作品音频/文字、作品检索、主题路线、互动内容和集章答题；日/英/中/韩。官方写明“搜索附近展厅”不能在馆外使用，说明其定位服务绑定馆内。使用频次以到馆当天为主，有无线网络时也可在家使用部分内容。",
+      "monetization_and_payer": "App 免费。门票另行购买，本轮未见导览内购或租赁收费说明。付费者是博物馆（公立机构预算）及购票观众。没有对外软件授权报价。商业化强度明显低于大英博物馆与 Smartify。",
+      "product_and_ui_gene": "适合提取的是克制的馆内工具组合：附近展厅、主题路线、集章挑战，强调馆内戴耳机、不打电话。它不是超大型超级 App，但完成了多语讲解和家庭向互动。没有官方生成式 AI 或识图宣传。",
+      "tech_stack_and_dependencies": "官方披露规划制作方为东京国立博物馆、开发为丹青社，但未公布地图/定位 SDK 或是否使用信标。可观察线索：iOS/Android；附近展厅功能限制在馆舍内，暗示存在馆内定位或地理围栏，实现方式未说明。官网对系统版本的要求与现行 App Store 最低 iOS 15 不完全一致，以商店实时要求为准。",
+      "moat_and_growth": "壁垒是国有博物馆藏品解释权和现场推荐。获客来自参观信息页和现场标识。应用在 2026-03-30 仍有更新（修集章问题）。增长主要随到馆人次，而非互联网获客。",
+      "local_arbitrage_edge": "对澳门市政博物馆或小型常设展，这是比超级 App 更可落地的参照：四种语言、主题路线、集章。商业回收能力弱，更适合公共服务预算。馆内定位若要做，须先解决展厅屏蔽和隐私告知，官方也没有给出可复制的技术方案。"
+    },
+    {
+      "case_id": "CASE-20261126-0014",
+      "product_name": "National Park Service App（NPS App）",
+      "operator_org": "U.S. National Park Service（美国国家公园管理局）",
+      "source_ids": [
+        "SRC-20261126-0056",
+        "SRC-20261126-0057",
+        "SRC-20261126-0058",
+        "SRC-20261126-0059"
+      ],
+      "user_pain_and_scenario": "国家公园和纪念地分布广、许多区域没有可靠网络，游客需要离线地图、设施位置、警报和自助解说。官方 App 覆盖 420+（商店）/400+（官网）处园地，提供互动地图、自助导览、设施、无障碍音频描述、新闻警报，以及整园内容下载离线使用。使用频次为行前规划与到访多日；也可把 America the Beautiful Pass 关联到 App。官网页更新于 2026-10-23。",
+      "monetization_and_payer": "典型 B2G 公共服务：App 免费，由联邦机构提供。园门票、通行证费用走 recreation.gov 等既有渠道，不是 App 内购。没有对其他国家文旅局的软件销售报价。付费者是政府（纳税人预算）和到园消费/购票的游客，但后者不通过该 App 形成平台抽成（至少官方未如此表述）。",
+      "product_and_ui_gene": "高价值目的地 OS 基因：离线包、定位显示自身位置、图层切换、无障碍音频描述、行程列表与笔记、CarPlay 驾驶音频（Android Auto 官方写为开发中）。它证明“多景区一个官方 App + 行前下载”可以成为公共产品，而不是每个景点各自上架。官方自评 2026 年 10 月下载逾 9.9M，此为自评。",
+      "tech_stack_and_dependencies": "未在官方材料中披露地图 SDK 或离线切片方案。可观察线索：官方 iOS/Android 应用；支持定位与卫星图层；可按园下载内容；有 iOS 小组件与 CarPlay。底层是 Mapbox、Apple MapKit、Google Maps 还是自有切片，官方未说明，不得臆测。",
+      "moat_and_growth": "壁垒是全国公园体系的权威数据、警报和现场 ranger 内容生产，以及“官方唯一入口”地位。获客来自 nps.gov 与各园页面。应用 2026-11-06 仍更新（v2.18）。该模式依赖持续的公共预算，而不是用户增长融资。",
+      "local_arbitrage_edge": "对澳门历史城区、横琴、离岛和粤港澳联动线路，最该借鉴的是离线包+多站点一个官方入口+无障碍，而不是做成带内购的超级 App。本地壁垒是跨关境数据、多主管部门治理，以及中葡英标注。官方下载量不可直接外推到大湾区市场。"
+    },
+    {
+      "case_id": "CASE-20261126-0015",
+      "product_name": "Musei Vaticani Official",
+      "operator_org": "Vatican Museums（梵蒂冈博物馆）",
+      "source_ids": [
+        "SRC-20261126-0060",
+        "SRC-20261126-0061",
+        "SRC-20261126-0062",
+        "SRC-20261126-0063",
+        "SRC-20261126-0064",
+        "SRC-20261126-0065"
+      ],
+      "user_pain_and_scenario": "梵蒂冈博物馆人流极大、动线长，游客需要官方可信的自助语音，而不是非官方第三方导览。2026-10-07 官方新闻称这是该馆首个官方 App，提供 400 余个兴趣点、12 种语言（意、英、法、德、西、日、韩、中、俄、葡、乌、波），扫描门票激活，参观时输入作品旁编号播放，并要求到馆前下载内容。使用频次几乎完全集中在参观当天。",
+      "monetization_and_payer": "C 端付费：官方新闻写明下载价格为 €8.00。美区 App Store Lookup 将应用标为 Free（0.0 USD），因此本轮不能确认全球各商店均以“付费下载”结算，可能存在内购或分地区定价，商店扣费机制标为 INSUFFICIENT，商务测算应以官网 €8 及当地商店实时结算页为准。需先有门票才能激活。未见 B2B 对外授权。",
+      "product_and_ui_gene": "UI 极克制：选语言、预下载、扫门票、按编号听。这与“AI 助手”不同，但官方身份、防盗用（门票绑定）和多语覆盖（含中日韩）非常清晰。值得提取的是票券激活与预下载，而不是复杂地图或识图——本轮官方页未把互动地图或 AI 列为能力。",
+      "tech_stack_and_dependencies": "未在官方材料中披露技术栈。可观察线索：iOS/Android（bundle/包名 va.museivaticani.audioguide）；激活依赖扫描门票；内容需预先下载，降低馆内网络依赖。扫描格式（二维码或条码）和 DRM 细节未在已摘录的产品页正文中展开。",
+      "moat_and_growth": "壁垒是梵蒂冈博物馆作为世界顶级到访量场馆的官方授权，可直接抑制非官方导览。获客来自官方参观服务页和 2026 年 10 月上线公告。应用版本 1.0.2 发布于北京时间 2026-10-30，仍属新产品，长期留存与差评结构还不宜外推。",
+      "local_arbitrage_edge": "澳门热门博物馆和演出可验证“官方出品+预下载+门票激活+固定售价”，用官方身份替代杂乱第三方。但一票一机或严格绑定会与游客换机冲突，需比梵蒂冈更快设计家庭共享和退款规则。€8 只是参考价，本地购买力与是否已含在门票中要单独测试。"
+    }
+  ],
+  "opportunities": [
+    {
+      "opportunity_id": "OPP-20261126-0001",
+      "case_id": "CASE-20261126-0001",
+      "statement": "把路氹综合度假村宾客服务收成“行程+地图+等候/场次+点餐+票证”操作系统，只抽取信息架构，不复制迪士尼付费插队与 IP。",
+      "commercial_score": 79,
+      "evidence_confidence": "A",
+      "route": "R1_WEAPON_UPGRADE"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0002",
+      "case_id": "CASE-20261126-0002",
+      "statement": "将巴黎迪士尼作为同族产品档案：关注欧洲多语言、无障碍字段与部分酒店数字钥匙的限制条件，不单独立项模仿。",
+      "commercial_score": 65,
+      "evidence_confidence": "A",
+      "route": "R4_ARCHIVE_WATCH"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0003",
+      "case_id": "CASE-20261126-0003",
+      "statement": "验证亚洲游客对强制账号、团体分票和入园后付费减等待的接受度；同时把稳定性与口碑列为上线门槛，而非只看功能清单。",
+      "commercial_score": 72,
+      "evidence_confidence": "A",
+      "route": "R2_OPP_VALIDATION"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0004",
+      "case_id": "CASE-20261126-0004",
+      "statement": "优先对标金沙式一机通行（会员、电子票、移动入住与数字房卡），这是与澳门综合度假村业态最接近的可升级武器；人脸核验须单独合规评估。",
+      "commercial_score": 86,
+      "evidence_confidence": "A",
+      "route": "R1_WEAPON_UPGRADE"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0005",
+      "case_id": "CASE-20261126-0005",
+      "statement": "在豪华物业先验证 24 小时人工对话加餐饮/体验/升房，而不是一上来做生成式管家或复杂室内定位。",
+      "commercial_score": 73,
+      "evidence_confidence": "A",
+      "route": "R2_OPP_VALIDATION"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0006",
+      "case_id": "CASE-20261126-0006",
+      "statement": "评估能否做路氹或半岛目的地级积分与优惠钱包；关键不在 App，而在跨运营商分账与刚需权益（交通/停车等）。",
+      "commercial_score": 67,
+      "evidence_confidence": "A",
+      "route": "R2_OPP_VALIDATION"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0007",
+      "case_id": "CASE-20261126-0007",
+      "statement": "在超大型园区采用地图优先的点对点导航、停车与无障碍信息架构；地图供应商与离线方案须本地选型，不默认套用案例页技术栈。",
+      "commercial_score": 71,
+      "evidence_confidence": "A",
+      "route": "R1_WEAPON_UPGRADE"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0008",
+      "case_id": "CASE-20261126-0008",
+      "statement": "可学习多场馆共用一个导览壳和编号即听，但须按商业成本重算：本轮未能打开其合作条款页，不能假设机构侧零费用。",
+      "commercial_score": 61,
+      "evidence_confidence": "B",
+      "route": "R3_INTEL_PRODUCT"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0009",
+      "case_id": "CASE-20261126-0009",
+      "statement": "用公开年费档位验证澳门博物馆或度假村收藏展是采购 Smartify 还是自研识图导览，并同步评估中文质量、版权与数据出境。",
+      "commercial_score": 83,
+      "evidence_confidence": "A",
+      "route": "R2_OPP_VALIDATION"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0010",
+      "case_id": "CASE-20261126-0010",
+      "statement": "将“作品编号+平面图引导+自组路线”升级进博物馆和展览导览，不把未核实的蓝点室内定位写成已具备能力。",
+      "commercial_score": 69,
+      "evidence_confidence": "A",
+      "route": "R1_WEAPON_UPGRADE"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0011",
+      "case_id": "CASE-20261126-0011",
+      "statement": "采用免费介绍层加付费主题包、并可在购票时附加开通；上线前必须统一各渠道标价并设计跨设备恢复，避免一码一机争议。",
+      "commercial_score": 78,
+      "evidence_confidence": "A",
+      "route": "R1_WEAPON_UPGRADE"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0012",
+      "case_id": "CASE-20261126-0012",
+      "statement": "将“识图+多语音频+带免责声明的生成式问答”列为可升级的场馆助手能力，同时保留编号检索作为后备，并补齐葡语/粤语审校。",
+      "commercial_score": 81,
+      "evidence_confidence": "A",
+      "route": "R1_WEAPON_UPGRADE"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0013",
+      "case_id": "CASE-20261126-0013",
+      "statement": "作为公立中型馆的克制样本归档：多语讲解、主题路线与集章可参考，但商业杠杆有限，不作为主攻方向。",
+      "commercial_score": 58,
+      "evidence_confidence": "A",
+      "route": "R4_ARCHIVE_WATCH"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0014",
+      "case_id": "CASE-20261126-0014",
+      "statement": "把“多站点一个官方入口+行前离线包+无障碍”作为大湾区公共文旅基础设施情报，而不是可直接售卖的 C 端产品。",
+      "commercial_score": 74,
+      "evidence_confidence": "A",
+      "route": "R3_INTEL_PRODUCT"
+    },
+    {
+      "opportunity_id": "OPP-20261126-0015",
+      "case_id": "CASE-20261126-0015",
+      "statement": "验证官方语音导览按固定价格+门票激活+预下载的可行性；同时测试家庭共享和换机规则，官网售价与商店结算方式的差异须先查清。",
+      "commercial_score": 76,
+      "evidence_confidence": "A",
+      "route": "R2_OPP_VALIDATION"
+    }
+  ]
+}
